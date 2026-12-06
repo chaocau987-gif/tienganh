@@ -62,7 +62,7 @@ tr.me td{background:var(--hi);font-weight:bold}td.t{color:var(--acc);font-weight
 <body>
 <aside id="race"><h3><span class="live off" id="rlive"></span>🏁 Thi đua điểm số</h3><small id="rnote">Tổng điểm của mọi người chơi, cập nhật liên tục.</small><div id="rl"></div></aside>
 <header>
- <div class="logo">🎮 Game Arcade</div>
+ <div class="logo" id="logo">🎮 Game Arcade</div>
  <button class="chip" id="chip"><span id="pn">Người chơi</span> ✎</button>
  <div class="tot"><small>Tổng điểm chung</small><b id="tp">0</b></div>
 </header>
@@ -98,6 +98,15 @@ tr.me td{background:var(--hi);font-weight:bold}td.t{color:var(--acc);font-weight
  <input id="ni" maxlength="16" placeholder="Nhập biệt danh" autocomplete="off">
  <button class="bt" id="nok">Lưu &amp; chơi</button>
 </div></div>
+
+<div class="ov" id="host" hidden><div class="box">
+ <h2>🛠 Chủ phòng</h2>
+ <p class="note" id="hst"></p>
+ <label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="hdel" style="width:auto"> Xóa luôn dữ liệu của phiên cũ trên Firebase</label>
+ <button class="bt" id="hreset" style="background:#d9262c;color:#fff">Bắt đầu phiên mới (reset điểm)</button>
+ <button class="bt" id="hclose">Đóng</button>
+</div></div>
+<div id="toast" hidden style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--btn);color:var(--btnfg);padding:10px 16px;border-radius:12px;font-weight:bold;z-index:20;max-width:92vw;text-align:center"></div>
 
 <script type="text/plain" id="src-ws"><!DOCTYPE html>
 <html lang="vi">
@@ -855,10 +864,17 @@ const G={
    const DB_URL='https://ten-du-an-default-rtdb.asia-southeast1.firebasedatabase.app';
    Hướng dẫn tạo (miễn phí, ~3 phút) nằm trong phần giải thích kèm file. */
 const DB_URL='https://anhse-fe39e-default-rtdb.asia-southeast1.firebasedatabase.app';
+/* ====== CHỦ PHÒNG ======
+   Bấm nhanh 5 lần vào chữ "Game Arcade" ở đầu trang rồi nhập mã này để mở bảng Reset phiên.
+   HÃY ĐỔI MÃ NÀY thành mã của riêng bạn trước khi đăng lên GitHub. */
+const HOST_CODE='doi-ma-nay';
+let season='s1';
 const ORDER=['ws','wd','run'];let flow=null,cdT=null;
 const SRC={};for(const k in G)SRC[k]=$('src-'+k).textContent.replace(/<\\\//g,'</');
 let me=Object.assign({name:'',ws:0,wd:0,run:0},LS('arc_me')||{}),rows=[],shared=false,db=null,uid=null,cur=null,seen={},remote=false;
 const BASE=DB_URL.replace(/\/+$/,'');
+const PP=()=>BASE+'/seasons/'+season+'/players';
+const fj=async(m,path,body)=>{const r=await fetch(BASE+path+'.json',{method:m,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw new Error(r.status);return r};
 function localId(){let i=LS('arc_uid');if(!i){i='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);LS('arc_uid',i)}return i}
 const tot=r=>(r.ws||0)+(r.wd||0)+(r.run||0);
 
@@ -868,7 +884,7 @@ function persist(){
   const rec={name:me.name,ws:me.ws,wd:me.wd,run:me.run,total:tot(me),t:Date.now()};
   const b=LS('arc_board')||{};b[me.name]=rec;LS('arc_board',b);
   if(remote){
-    fetch(BASE+'/players/'+uid+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(rec)})
+    fetch(PP()+'/'+uid+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(rec)})
       .then(r=>{if(!r.ok)throw 0;pullBoard()}).catch(()=>{$('mode').textContent='⚠ Không ghi được lên bảng chung (kiểm tra DB_URL và quy tắc Firebase). Điểm chỉ được lưu trên máy này.'});
   }else if(shared&&db&&uid)db.doc('players/'+uid).set(rec).catch(()=>{$('mode').textContent='⚠ Không ghi được lên bảng chung (cần quyền đóng góp). Điểm chỉ được lưu trên máy này.'});
   renderAll();
@@ -952,9 +968,49 @@ function setName(){
   if(me.name&&me.name!==n){const b=LS('arc_board')||{};delete b[me.name];LS('arc_board',b)}
   me.name=n;$('nm').hidden=true;persist();
 }
+function note(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(note.t);note.t=setTimeout(()=>e.hidden=true,6000)}
+function applySeason(ns){
+  const old=LS('arc_season');
+  season=ns;
+  if(old&&old!==ns){
+    me.ws=me.wd=me.run=0;LS('arc_board',{});for(const k in prevTot)delete prevTot[k];rows=[];
+    note('🔄 Chủ phòng đã bắt đầu phiên mới, điểm của mọi người được đặt lại về 0.');
+  }
+  LS('arc_season',ns);LS('arc_me',me);
+  if(old&&old!==ns)persist();
+}
+async function syncSeason(){
+  try{
+    const r=await fetch(BASE+'/meta/season.json');if(!r.ok)return;
+    const v=await r.json();
+    const ns=typeof v==='string'&&v?v:'s1';
+    if(ns!==season||LS('arc_season')!==ns)applySeason(ns);
+  }catch(e){}
+}
+let hostClicks=0,hostT=null;
+function openHost(){
+  $('hst').textContent=remote?'Phiên hiện tại: '+season+' · '+getList().length+' người chơi.':'Chưa kết nối Firebase (DB_URL trống) nên không thể reset bảng chung.';
+  $('hdel').checked=false;$('host').hidden=false;
+}
+async function resetSeason(){
+  if(!remote)return;
+  if(!confirm('Đặt lại điểm của TẤT CẢ người chơi và bắt đầu phiên mới?'))return;
+  const st=$('hst'),old=season,del=$('hdel').checked;
+  st.textContent='Đang thực hiện…';
+  try{
+    const top=getList().slice(0,3).map(p=>({name:p.name||'?',total:p.total||0}));
+    await fj('PUT','/history/'+old,{ended:Date.now(),top});
+    const ns='s'+Date.now().toString(36);
+    await fj('PUT','/meta/season',ns);
+    if(del)await fj('DELETE','/seasons/'+old);
+    applySeason(ns);await pullBoard();
+    st.textContent='✓ Đã bắt đầu phiên mới ('+ns+'). Mọi người đang mở trang sẽ được đặt lại trong vài giây.';
+  }catch(e){st.textContent='⚠ Không thực hiện được. Hãy kiểm tra Rules của Firebase (xem hướng dẫn cập nhật Rules).'}
+}
 async function pullBoard(){
   try{
-    const r=await fetch(BASE+'/players.json');if(!r.ok)throw 0;
+    await syncSeason();
+    const r=await fetch(PP()+'.json');if(!r.ok)throw 0;
     const v=await r.json()||{};
     rows=Object.keys(v).filter(k=>v[k]&&typeof v[k]==='object').map(k=>Object.assign({},v[k],{id:k}));
     if($('mode').textContent.startsWith('⚠'))$('mode').textContent='';
@@ -964,7 +1020,8 @@ async function pullBoard(){
 async function initRemote(){
   uid=localId();remote=true;shared=true;
   try{
-    const r=await fetch(BASE+'/players/'+uid+'.json');
+    await syncSeason();
+    const r=await fetch(PP()+'/'+uid+'.json');
     const v=r.ok?await r.json():null;
     if(v){['ws','wd','run'].forEach(k=>{me[k]=Math.max(me[k]||0,+v[k]||0)});if(!me.name&&v.name)me.name=String(v.name).slice(0,16)}
   }catch(e){}
@@ -985,6 +1042,11 @@ async function initDB(){
     persist();
   }catch(e){}
 }
+$('logo').onclick=()=>{
+  hostClicks++;clearTimeout(hostT);hostT=setTimeout(()=>hostClicks=0,3000);
+  if(hostClicks>=5){hostClicks=0;const c=prompt('Nhập mã chủ phòng:');if(c===null)return;if(c===HOST_CODE)openHost();else note('Sai mã.')}
+};
+$('hreset').onclick=resetSeason;$('hclose').onclick=()=>$('host').hidden=true;
 $('chip').onclick=askName;$('start').onclick=startFlow;$('again').onclick=startFlow;$('tohome').onclick=closeGame;$('nok').onclick=setName;$('back').onclick=closeGame;
 $('ni').addEventListener('keydown',e=>{if(e.key==='Enter')setName()});
 renderAll();if(!me.name)askName();
