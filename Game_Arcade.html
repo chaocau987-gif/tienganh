@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Game Arcade</title>
+<style>
+:root{--bg:#f2f6fc;--fg:#14213d;--card:#fff;--line:#d5deee;--acc:#1f7ae0;--mut:#5a6a87;--hi:#fff1b8;--btn:#14213d;--btnfg:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1a31;--fg:#e8f0ff;--card:#122542;--line:#27406b;--acc:#52a2ff;--mut:#93a8cc;--hi:#3d3a14;--btn:#52a2ff;--btnfg:#071428}}
+:root[data-theme="dark"]{--bg:#0b1a31;--fg:#e8f0ff;--card:#122542;--line:#27406b;--acc:#52a2ff;--mut:#93a8cc;--hi:#3d3a14;--btn:#52a2ff;--btnfg:#071428}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--fg);font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;min-height:100vh}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;max-width:1000px;margin:0 auto}
+.logo{font-size:24px;font-weight:bold;flex:1;min-width:150px}
+.chip,.tot{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;color:var(--fg);font:inherit}
+.chip{cursor:pointer;font-weight:bold}
+.tot small{display:block;font-size:11px;color:var(--mut)}.tot b{font-size:22px;color:var(--acc)}
+main{max-width:1000px;margin:0 auto;padding:0 16px 24px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:left;color:var(--fg);font:inherit;cursor:default;display:flex;flex-direction:column;gap:8px}
+.big{font-size:20px;padding:14px 30px}.ov .box.wide{width:min(560px,100%);max-height:92vh;overflow:auto}.cd{font-size:19px;font-weight:bold;text-align:center;color:var(--acc)}
+.card .ic{font-size:42px}.card h3{font-size:20px}.card p{color:var(--mut);font-size:14px;line-height:1.4}
+.card .fm{font-size:12px;background:var(--bg);border-radius:8px;padding:6px 8px}
+.card .bs{font-weight:bold}.card .bs span{color:var(--acc);font-size:20px}
+.go{margin-top:4px;background:var(--btn);color:var(--btnfg);border-radius:10px;padding:9px;text-align:center;font-weight:bold}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.panel h2{font-size:19px;margin-bottom:4px}.note{color:var(--mut);font-size:13px;margin-bottom:10px;line-height:1.45}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 10px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mut);font-size:12px}td.nm,th.nm{text-align:left;width:100%}
+tr.me td{background:var(--hi);font-weight:bold}td.t{color:var(--acc);font-weight:bold}
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:8px}.bar b{font-size:18px}
+.bt{background:var(--btn);color:var(--btnfg);border:0;border-radius:10px;padding:9px 16px;font:inherit;font-weight:bold;cursor:pointer}
+.banner{background:var(--hi);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:14px}
+#fr{width:100%;height:calc(100vh - 150px);min-height:520px;border:0;border-radius:12px;background:#000;display:block}
+.ov{position:fixed;inset:0;background:rgba(5,12,25,.75);display:flex;align-items:center;justify-content:center;z-index:9;padding:16px}
+.ov .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;width:min(380px,100%);display:flex;flex-direction:column;gap:12px}
+.ov input{font:inherit;font-size:18px;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--fg)}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">🎮 Game Arcade</div>
+ <button class="chip" id="chip"><span id="pn">Người chơi</span> ✎</button>
+ <div class="tot"><small>Tổng điểm chung</small><b id="tp">0</b></div>
+</header>
+
+<main id="home">
+ <p class="note">Chơi liền mạch 3 trò: Wordshake → Wordle → Run &amp; Quiz. Sau mỗi trò bạn xem điểm và bảng xếp hạng hiện tại, 3 giây sau tự động sang trò tiếp theo.</p>
+ <div class="cards" id="cards"></div>
+ <div style="text-align:center;margin:0 0 18px"><button class="bt big" id="start">▶ Bắt đầu hành trình</button></div>
+ <section class="panel">
+  <h2>🏆 Bảng xếp hạng</h2>
+  <p class="note" id="mode"></p>
+  <div class="scroll"><table id="lb"></table></div>
+  <p class="note" style="margin-top:10px">Tổng điểm = tổng điểm kỷ lục của mỗi game sau khi quy đổi về hệ điểm chung. Chơi đủ cả 3 game để lên cao hơn.</p>
+ </section>
+</main>
+
+<main id="gv" hidden>
+ <div class="bar"><button class="bt" id="back">← Menu</button><b id="gt"></b></div>
+ <div class="banner" id="bn" hidden></div>
+ <iframe id="fr" title="Game"></iframe>
+</main>
+
+<div class="ov" id="iv" hidden><div class="box wide">
+ <h2 id="ivt"></h2><p class="note" id="ivp"></p>
+ <div class="scroll"><table id="ivb"></table></div>
+ <div class="cd" id="ivc"></div>
+ <div id="ivbtn" style="display:flex;gap:8px;justify-content:center" hidden><button class="bt" id="again">↻ Chơi lại từ đầu</button><button class="bt" id="tohome">Về menu</button></div>
+</div></div>
+
+<div class="ov" id="nm" hidden><div class="box">
+ <h2>Tên của bạn</h2>
+ <p class="note">Tên này hiển thị công khai trên bảng xếp hạng.</p>
+ <input id="ni" maxlength="16" placeholder="Nhập biệt danh" autocomplete="off">
+ <button class="bt" id="nok">Lưu &amp; chơi</button>
+</div></div>
+
+<script type="text/plain" id="src-ws"><!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wordshake<\/title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--g:#3dff7a;--g2:#2fe07f;--bg:#02201a;--dk:#021a15;--tile:#04261e}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:12px;font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;color:var(--g);
+ background:repeating-radial-gradient(circle at 50% 50%,transparent 0 150px,rgba(90,170,230,.14) 151px 153px),radial-gradient(circle at 50% 50%,#0d3a66,#071b36 65%,#040f1f)}
+#panel{position:relative;width:min(900px,100%);background:var(--bg);border:6px solid var(--g2);border-radius:6px;padding:12px;box-shadow:0 0 34px rgba(47,224,127,.55),inset 0 0 22px rgba(47,224,127,.22)}
+#head{display:flex;justify-content:space-between;align-items:center;background:var(--dk);padding:6px 16px;margin-bottom:12px;gap:10px;flex-wrap:wrap}
+.tbox small{display:block;font-size:16px;font-weight:bold}
+#time{font-size:clamp(36px,8vw,56px);font-weight:bold;color:#fff;line-height:1}
+#time.low{color:#ffd23f}
+.sbox{text-align:center}.sbox small{display:block;font-size:14px;font-weight:bold}.sbox b{font-size:30px;color:#fff}
+.hbtns{display:flex;gap:6px}
+.pbtn{border:0;cursor:pointer;font-family:inherit;font-weight:bold;font-size:clamp(16px,4vw,22px);padding:10px 22px;background:#5dff6e;color:#04261a;clip-path:polygon(5% 0,100% 0,95% 100%,0 100%);transition:filter .1s}
+.pbtn:hover{filter:brightness(1.12)}.pbtn:active{filter:brightness(.9)}
+.pbtn.red{background:#d9262c;color:#fff;clip-path:polygon(0 0,95% 0,100% 100%,5% 100%)}
+#main{display:flex;gap:14px;flex-wrap:wrap}
+#gridwrap{flex:1 1 330px;background:var(--dk);padding:14px}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.tile{aspect-ratio:1;background:var(--tile);color:var(--g);border:2px solid #2f8f63;border-radius:10px;font-family:inherit;font-weight:bold;font-size:clamp(34px,9vw,58px);cursor:pointer;transition:background .08s,transform .08s;text-shadow:0 0 8px rgba(61,255,122,.5)}
+.tile:hover{border-color:var(--g)}
+.tile.sel{background:var(--g);color:#04261a;transform:scale(.94);text-shadow:none}
+#side{flex:1 1 300px;display:flex;flex-direction:column;gap:10px;min-width:0}
+#tbl{background:var(--dk);height:300px;display:flex;flex-direction:column;padding:8px 10px}
+.th,.tr{display:grid;grid-template-columns:1fr 90px}
+.th{font-size:14px;font-weight:bold;border-bottom:2px solid #1b6b4a;padding-bottom:6px}
+.th span:last-child,.tr span:last-child{text-align:center;border-left:2px solid #1b6b4a}
+#list{overflow:auto;flex:1}
+.tr{font-size:20px;padding:4px 6px;text-transform:uppercase;font-weight:bold}
+#cur{background:var(--dk);height:84px;display:flex;align-items:center;justify-content:center;font-size:clamp(26px,6vw,40px);font-weight:bold;text-transform:uppercase;letter-spacing:4px;text-align:center;padding:0 8px}
+#cur.ok{color:#fff;text-shadow:0 0 12px var(--g)}
+#cur.bad{color:#ff6b6b;font-size:clamp(16px,4vw,22px);letter-spacing:0;text-transform:none}
+#acts{display:flex;gap:8px}#acts .pbtn{flex:1}
+#snd{position:absolute;right:-8px;top:-56px;width:48px;height:48px;border:0;border-radius:10px;background:#5dff6e;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 0 14px rgba(93,255,110,.6)}
+#snd svg{width:28px;height:28px;fill:#04261a}
+.ov{position:fixed;inset:0;background:rgba(2,16,30,.9);display:flex;align-items:center;justify-content:center;z-index:9;padding:16px}
+.ov.hide{display:none}
+.card{background:var(--bg);border:5px solid var(--g2);box-shadow:0 0 30px rgba(47,224,127,.5);padding:26px;text-align:center;max-width:440px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.card h2{font-size:38px;color:#fff;text-shadow:0 0 12px var(--g)}
+.card p{line-height:1.55;font-size:17px}
+.card b{color:#fff}
+@media(max-width:640px){#tbl{height:200px}#snd{top:-54px;right:0}}
+<\/style>
+<\/head>
+<body>
+<div id="panel">
+ <button id="snd" title="Âm thanh"><svg viewBox="0 0 24 24" id="sndIcon"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path id="wave" d="M14 8.5a5 5 0 010 7l1.4 1.4a7 7 0 000-9.8L14 8.5z"/><\/svg><\/button>
+ <div id="head">
+  <div class="tbox"><small>Time<\/small><div id="time">02:30<\/div><\/div>
+  <div class="sbox"><small>Score<\/small><b id="score">0<\/b><\/div>
+  <div class="hbtns"><button class="pbtn" id="newBtn">New game<\/button><button class="pbtn" id="homeBtn">Home<\/button><\/div>
+ <\/div>
+ <div id="main">
+  <div id="gridwrap"><div id="grid"><\/div><\/div>
+  <div id="side">
+   <div id="tbl"><div class="th"><span>Word<\/span><span>Points<\/span><\/div><div id="list"><\/div><\/div>
+   <div id="cur"><\/div>
+   <div id="acts"><button class="pbtn red" id="cancel">Cancel<\/button><button class="pbtn" id="enter">Enter<\/button><\/div>
+  <\/div>
+ <\/div>
+<\/div>
+
+<div class="ov" id="start"><div class="card">
+ <h2>WORDSHAKE<\/h2>
+ <p>Ghép càng nhiều từ tiếng Anh càng tốt từ 16 chữ cái trong <b>2 phút 30 giây<\/b>.<br>Từ dài <b>3–7 chữ cái<\/b>, mỗi ô chỉ dùng một lần.<br>Bấm các ô hoặc gõ bàn phím, rồi nhấn <b>Enter<\/b>. Backspace xóa chữ cuối, Esc hủy.<\/p>
+ <button class="pbtn" id="startBtn">Start<\/button>
+<\/div><\/div>
+<div class="ov hide" id="over"><div class="card">
+ <h2>Time's up!<\/h2>
+ <p id="final"><\/p>
+ <button class="pbtn" id="again">Play again<\/button>
+<\/div><\/div>
+
+<script>
+const DICT=new Set(`innate intend inner invent invest inspect protein mention mansion minute pointer printed prince united uncle union ruin planet update upload capture custom caution auction action actor carpet counter counted outer sprout section nuclear active motive novel pardon pedal scale castle cradle candle stencil nova vain vein vane vote voted volt vole void avid aunt auto mount count round sound pound mound mouse music minus mince mild mind mine mint mist moan moat model mode mole mold molten monster cold cord core cure curl cute dare date dear deal dime dine dire dirt dose drum dune dust duet dual earn east elm emit lamp land lane last late lean leap lend lens lime line lint list live load loan lone lord lose lost loud lump lure mace made mail main male malt mane mare mast mate mean meat melt mend mile mire more most mule must nail name near neat nest nice nine node none note noun once open oral oust pace pact paid pain pair pale palm pane part past pave peat pelt pest pier pile pine pint pirate plan plot plum pole pond pose post pour pure rail rain rate real rent rest rice ride rind riot rise road role rose rude rule rust sail sale salt same sand sane save scan scar seal seat sect sent sort soul soup spin train tunnel unite untie venom vital vocal volume
+able about above acid act actor add adore adult after again age aged ago
+agree ahead aid aim air airport alarm album alert alike alive all alley allow
+alone along also alter amber among ample and angel anger angle angry animal ankle
+answer ant anvil any anyone apart ape apple apply arch area arena argue arise
+arm armed army around arrive arrow art artist aside ask asset ate atom attic
+aunt autumn avoid awake award aware baby back bacon bad badge badly bag bake
+baker bakery balance ball ban band bank bar bare barn baron base basic basil
+basis basket bat bath bathe battle bay beach bead beam bean bear beard beast
+beat beauty become bed bee beef been beer before beg begin behind beige being
+bell belly belong beloved below belt bench bend bent berry best bet better beyond
+bible bid big biggest bike bill bin bind bingo bird birth bison bit bite
+black blade blame blank blanket blast blaze bleak blend bless blind block blood bloom
+blow blue bluff blush board boast boat body boil bold bone bonus book boost
+boot booth born boss both bottle bound bowl box boxer boy brace brain brake
+brand brass brave bravo bread break breathe brick bride bridge brief bright bring brisk
+broad broke broken broom brother brown brush bud buddy bug build bulb bulk bulky
+bully bunch burn burst bus bush busy but button buy buyer cab cabin cabinet
+cable cacao cafe cage cake call calm came camel camera camp can candle candy
+canoe cap captain car card care cargo carpet carry cart carve case cash cast
+castle cat catch cause cave cedar cell center central chain chair chalk chance change
+chaos charge charm chart chase chat cheap check cheek cheer cheese chef cherry chess
+chest chick chicken chief child chill chin chip choice choir choose chose chunk church
+cider cigar circle city civil claim clap clash class claw clay clean clear clerk
+click client cliff climate climb cling clip clock close closed cloth cloud clown club
+coach coal coast coat cobra code coffee coin cold college color column come comet
+common company complex concert control cook cookies cool cope copper copy coral cord corn
+corner cost cotton couch could count country county couple courage course court cousin cover
+cow crab crack craft crane crash crate crawl crazy cream create credit creek creep
+crest cried crime crisp crop cross crow crowd crown crush cry crystal cub culture
+cup cure current curry curtain curve custom cut cycle dad daily dairy daisy dam
+damage dance danger dark data date dawn day days dead deaf deal dealer dealt
+dear death debate decade decay decide decor decoy deep deer defend degree deity delay
+demon den denim depth design desk dessert detail devil dial diamond diary diet dig
+digital dim dine diner dinner dip dirt dirty disease dish disk ditch dive dizzy
+dock doctor does dog doll dollar dolphin done donor donut door dose dot double
+doubt dough down dowry dozen draft drag dragon drain drama drank draw drawer drawn
+dream dress dressed drew dried drift drill drink drive driver drop drove drum dry
+duck due dug during dust duty dwarf each eager eagle ear early earn earth
+ease easily east easy eat eating economy edge editor eerie effect effort egg eight
+elbow elder elect element eleven elite else ember empire empty enable end enemy energy
+engine enjoy enough enquiry ensure enter entire envoy epoch equal equip erase error escape
+essay even evening event ever every evil evoke exact exactly exile exist expect expert
+explore export express extra eye fable fabric face fact factor factory fade fail fair
+faith fall false fame family famous fan fancy far farm farmer fast fat fate
+father fault fear feast feather fed fee feed feel feet fell fellow felt fence
+feral fern fever few fewer fiber field fifth fifty fig fight figure file fill
+film final finally find fine finger finish fire firm first fish fishing fit five
+fix flag flair flame flash flask flat flavour fled fleet flesh flew flight fling
+flip float flock flood floor flour flow flower fluid flute fly foam focus fog
+foggy fold folk follow food fool foot for force forest forge forget fork form
+formal format fort forte forth forty forum found four fourth fox frame free freedom
+fresh fridge friend frog from front frost frozen fruit fuel full fun fund funeral
+fungi funny fur future gain game gamma gap garden gas gate gather gauge gave
+gear gecko general genre gentle genuine gesture get ghost giant gift giraffe girl give
+given glad glass glasses glide global globe gloom glory glove glue glued gnome goal
+goat god gold golden golf gone good got grab grace grade grain grand grant
+grape graph grass gravity gray great green greet grew grey grief grill grin grip
+gripe ground group grove grow growth gruel guard guess guest guide guitar gulf gum
+gummy gun gut guy gypsy habit had hair half hall ham hand handle hang
+happen happy harbor hard harm harsh has haste hasty hat hatch hate have haven
+hawk hay hazel head heal health healthy heap hear heart hearty heat heavy hedge
+heel height held hell hello help hence her herb here hero heron hid hidden
+hide high hill him hinge hint hip hire his history hit hobby hold holder
+hole holiday holy home honest honey honor hood hook hop hope horn horse host
+hot hotel hour house hover how hug huge human humor hundred hung hunt hunter
+hurry hurt husband hut hyena ice icing idea ideal igloo ignore image imagine impact
+imply inch include index ink inlet inner input inside iron irony island issue its
+itself ivory jacket jam jar jaunt jaw jazz jelly jet jewel job join joint
+joke joker jolly journey joy judge juice jump jungle junior jury just kayak keen
+keep kept kettle key khaki kick kid kill kind king kingdom kiosk kiss kit
+kitchen knee knew knife knit knock knot know known koala lab label labor lack
+lad ladder lake lamb lamp lance land lane lap lapse large laser last latch
+late later laugh laundry law lawn lawyer lay layer lazy lead leader leaf lean
+leap learn lease least leather leave left leg legal legend lemon lemur lend length
+less lesson let letter level library lick lid lie life lift light like likely
+lilac lily limit line linen link linked lion lip liquid list listen little live
+lively liver living llama load loan local lock lodge lofty log logic lone long
+look loop loose lord lose loss lost lot lotus loud love lovely lover low
+lower luck lucky lump lunch lung lusty lyric machine mad made magic mail main
+major make maker male mall man manage manager mango manner many map maple marble
+march mark market marsh mask mason mass master mat match mate matter may maybe
+mayor meal mean meant meat medal media medium meet meeting melon melt member memo
+memory men mental menu mercy merge merit mess message met metal meter method middle
+might mild mile milk mill mimic mind mine minor mint minus mirror mirth miss
+mist mix mixed moan mode model modern moist molar moment money monster month mood
+moon moose moral more morning mossy most mostly moth mother motion motor mound mount
+mouse mouth move movie much mud mug mulch mural museum music must mystery myth
+nacho nail naked name nanny nap narrow nasty nation natural nature navy near nearby
+neat neck need needle needs nephew nerve nest net network never new newly news
+next nice niche night nine ninja noble nobody nod noise none noon nor normal
+north nose not note nothing notice noun novel now number nurse nut nylon oak
+oasis object obtain occur ocean odd odds off offal offer office officer often oil
+old olive once one onion online only onset onto open opera option oral orange
+orbit orchard order organ origin other otter ought ounce our out outer output outside
+oven over owl own owner oxide pace pack package pad page paid pain paint
+painter pair palace pale palm pan panda panel panic pansy paper parcel parent park
+parka parry part partly party pass passage past pasta pat patch path pattern pause
+paw pay pea peace peach peak pear pearl pedal peel peer pen penguin penny
+people pepper perch perfect period perky person pet petal phase phone photo piano pick
+pickle picnic picture pie piece pig pile pill pilot pin pine pink pipe pirate
+pit pitch pixel pizza place plain plan plane planet plant plastic plate play player
+plaza please plot plug plumb plus plush pocket poem poet poetry point poise polar
+pole police policy polite polka poll pond pony pool poor poppy popular pork port
+pose post pot potato pottery pound pour powder power prank prawn pray present press
+pretty price pride prime prince print printer prior prism prison prize problem produce profit
+program promise prone proof proper protect proud prove pub public pudding pull pulse pump
+punch pupil pure purple purpose purse push put puzzle quail quart quarter queen quest
+quick quiet quilt quirk quit quite quota rabbi rabbit race rack radio rag rail
+railway rain rainy raise rally ran ranch range rank rapid rare rat rate rather
+ratio raven raw ray razor reach react read reader ready real reality really realm
+rear reason rebel rebus receive recent recipe record red reduce refer reform region regular
+relate relax relic relief rely remain remix remove rent repair repeat reply report rescue
+respect rest result return reveal revolve reward rhyme rhythm rib ribbon rice rich rid
+ride rider ridge right ring rinse rip rise risk risky rival river rivet road
+roar roast robot rock rocket rocky rod rodeo rogue role roll rolling roof room
+root rope rose rough round route routine row royal rub rubber rude rug ruin
+rule rumor run running rural rush rusty sacred sad saddle safe safety sail saint
+sake salad salary sale salon salsa salt same sample sand sandy sang sat satin
+sauce save saw say scale scalp scare scarf scatter scene school science scooter scope
+score scout screen screw sea seal search season seat second secret section sedan see
+seed seek seem seen select self sell send senior sense sent series serve server
+service session set sets settle seven sew shade shadow shake shall shallow shape share
+shark sharp shawl she shed sheep sheet shelf shell shelter sheriff shift shine shiny
+ship shirt shock shoe shoot shop shore short shot shout show shower shown shrub
+shut shy sick side siege sight sign silent silk silly silver simple sin since
+sing singer sink sip sir sister sit site six sixth sixty size skate sketch
+skill skin skip skirt sky slam slap sled sleep slice slid slide slight slim
+slip sloth slow slump small smart smash smell smile smoke smooth snack snake sneak
+snow snowy soap soccer social society sock sodium soft soften soggy soil sold soldier
+sole solid solve some son song soon sore sorry sort soul sound soup sour
+source south space spade spare spark speak special speech speed spell spend spice spin
+spine spirit spoke spoken spoon spore sport spot spray spread spring squad square squid
+stable stack staff stage stair stairs stake stamp stand star stare start state station
+status stay steady steak steal steam steel steep stem step stern stick still stink
+stir stomach stone stood stop storage store storm story stove straw stream street stress
+strict strike string strip strong stuck student studio study stuff stump style submit success
+such sudden sugar suit suite sulky summer sun sunny sunset super supply support sure
+surely surface surge swam swamp swarm sweat sweet swept swift swim swing switch sword
+swore symbol syrup system tab tabby table tablet taboo tag tail take tale talent
+talk tall talon tan tango tank tap tape tapir tar target task taste tasty
+taxi tea teach teacher team tear tears teeth tell tempo ten tend tennis tenor
+tent term test text texture than thank thanks that the theatre them theme then
+theory there they thick thin thing think third thirty this thorn those though thread
+three threw throat throw thumb thunder thus ticket tidal tide tidy tie tied tiger
+tight tile till time timer tin tiny tip tips tire tired title toast today
+toe token told toll tomato ton tone tonight too took tool tooth top topic
+tops torn total touch tough tour tourist toward towel tower town toxic toy toys
+trace track trade trail train trap trash travel tray treat treaty tree trend trial
+tribe trick tried trim trip troop trophy trouble truck true truly trunk trust truth
+try tub tube tulip tummy tune tunnel turkey turn turtle tuxedo twelve twenty twice
+twin twist two type ugly ultra umbra uncle under unfit union unique unit unite
+united unity unless until unusual update upon upper upset urban urge use used useful
+user usher usual vague vain valid valley value valve vampire van vapor varied variety
+vary vase vast vault vendor very vet via victim video view vigor village vine
+viola virus visa vision visit visual vital vivid vodka voice void volume vote vowel
+wag wage wagon wait wake walk walking wall wallet waltz wander want war warm
+warmth warn warrior was wash waste watch water wave wax way weak wealth weapon
+wear weary weather weave web website wed wedding wedge week weekly weight well went
+were west western wet whale wharf what wheat wheel when where which while whisk
+whisper white who whole whom whose why wide widow wife wild will win wind
+window windy wine wing winter wipe wire wisdom wise wish wit with within witty
+wizard wolf woman won wonder wood wooden wool word wore work worker world worm
+worn worry worse worst worth worthy would wound wrap write writer wrong wrote yacht
+yard yawn year yell yellow yes yet yield you young your youth yummy zebra
+zero zesty zip zone zoo`.split(/\s+/).filter(w=>w.length>=3));
+function valid(w){
+  if(DICT.has(w))return true;
+  const t=s=>s.length>=3&&DICT.has(s);
+  const dbl=s=>s.length>=4&&s[s.length-1]===s[s.length-2]&&t(s.slice(0,-1));
+  if(w.endsWith('ies')&&t(w.slice(0,-3)+'y'))return true;
+  if(w.endsWith('es')&&t(w.slice(0,-2)))return true;
+  if(w.endsWith('s')&&!w.endsWith('ss')&&t(w.slice(0,-1)))return true;
+  if(w.endsWith('ed')){const s=w.slice(0,-2);if(t(s)||t(s+'e')||dbl(s))return true;if(w.endsWith('ied')&&t(w.slice(0,-3)+'y'))return true}
+  if(w.endsWith('ing')){const s=w.slice(0,-3);if(t(s)||t(s+'e')||dbl(s))return true}
+  if(w.endsWith('er')){const s=w.slice(0,-2);if(t(s)||t(s+'e')||dbl(s))return true}
+  if(w.endsWith('ly')&&t(w.slice(0,-2)))return true;
+  return false;
+}
+const $=id=>document.getElementById(id);
+const LET='EEEEEEEEEEEAAAAAAAAIIIIIIIOOOOOOOUUUTTTTTTRRRRRRNNNNNNSSSSSSLLLLDDDDCCCMMMPPPHHHGGBBFFYYKWVXZJQ';
+let grid=[],sel=[],found=new Set(),score=0,left=150,timer=null,playing=false,msgT=null,msg=null,muted=false,ac=null;
+
+function makeGrid(){const a=[...'CLASSICTMGLAPEUW'];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function drawGrid(){
+  const G=$('grid');G.innerHTML='';
+  grid.forEach((c,i)=>{const b=document.createElement('button');b.className='tile';b.textContent=c;
+    b.onclick=()=>{b.blur();tapTile(i)};G.appendChild(b)});
+}
+function tapTile(i){
+  if(!playing)return;
+  if(sel.includes(i)){if(sel[sel.length-1]===i)sel.pop();}
+  else if(sel.length<7)sel.push(i);
+  clearMsg();render();
+}
+function typeLetter(ch){
+  if(sel.length>=7)return;
+  const i=grid.findIndex((c,k)=>c.toLowerCase()===ch&&!sel.includes(k));
+  if(i>=0){sel.push(i);clearMsg();render()}
+}
+function render(){
+  [...$('grid').children].forEach((t,i)=>t.classList.toggle('sel',sel.includes(i)));
+  const c=$('cur');
+  if(msg){c.textContent=msg.t;c.className=msg.k}
+  else{c.textContent=sel.map(i=>grid[i]).join('');c.className=''}
+}
+function clearMsg(){msg=null;clearTimeout(msgT)}
+function flash(t,k){msg={t,k};render();clearTimeout(msgT);msgT=setTimeout(()=>{msg=null;render()},1500)}
+function beep(f,d,type){
+  if(muted)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;
+    g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);
+    o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}
+}
+function submit(){
+  if(!playing)return;
+  const w=sel.map(i=>grid[i]).join('').toLowerCase();
+  sel=[];
+  if(!w){render();return}
+  if(w.length<3){flash('Sai ✗ — cần ít nhất 3 chữ','bad');beep(180,.25,'square');return}
+  if(found.has(w)){flash('Đã tìm rồi!','bad');beep(220,.2,'square');return}
+  if(!valid(w)){flash('Sai ✗ — '+w.toUpperCase()+' không có trong từ điển','bad');beep(180,.25,'square');return}
+  const pts=[0,0,0,1,2,4,6,10][w.length];
+  found.add(w);score+=pts;$('score').textContent=score;
+  const r=document.createElement('div');r.className='tr';r.innerHTML=`<span>${w}<\/span><span>${pts}<\/span>`;
+  $('list').prepend(r);
+  flash('Đúng ✓ '+w.toUpperCase()+' +'+pts,'ok');beep(660,.12);setTimeout(()=>beep(880,.15),110);
+}
+function cancel(){sel=[];clearMsg();render()}
+const fmt=()=>String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+function start(){
+  grid=makeGrid();drawGrid();sel=[];found=new Set();score=0;left=150;playing=true;clearMsg();
+  $('score').textContent=0;$('list').innerHTML='';$('time').textContent=fmt();$('time').className='';
+  $('start').classList.add('hide');$('over').classList.add('hide');render();
+  clearInterval(timer);
+  timer=setInterval(()=>{left--;$('time').textContent=fmt();if(left<=30)$('time').className='low';if(left<=0)end()},1000);
+}
+function end(){try{parent.postMessage({rq:1,game:'ws',raw:score,detail:found.size+' từ'},'*')}catch(e){}
+  clearInterval(timer);playing=false;sel=[];render();
+  $('final').innerHTML=`Điểm: <b>${score}<\/b><br>Số từ tìm được: <b>${found.size}<\/b>`;
+  $('over').classList.remove('hide');beep(300,.4,'triangle');
+}
+function home(){clearInterval(timer);playing=false;$('over').classList.add('hide');$('start').classList.remove('hide')}
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(!playing){if(e.key==='Enter')start();return}
+  if(e.key==='Enter'){e.preventDefault();submit()}
+  else if(e.key==='Backspace'){e.preventDefault();sel.pop();clearMsg();render()}
+  else if(e.key==='Escape')cancel();
+  else if(/^[a-zA-Z]$/.test(e.key))typeLetter(e.key.toLowerCase());
+});
+$('enter').onclick=submit;$('cancel').onclick=cancel;
+$('startBtn').onclick=start;$('again').onclick=start;$('newBtn').onclick=start;$('homeBtn').onclick=home;
+$('snd').onclick=()=>{muted=!muted;$('wave').style.display=muted?'none':'';beep(500,.1)};
+grid=makeGrid();drawGrid();render();
+<\/script>
+<\/body>
+<\/html>
+</script>
+<script type="text/plain" id="src-wd"><!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wordle<\/title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#121213;color:#fff;font-family:"Helvetica Neue",Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+header{width:100%;display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid #3a3a3c}
+header h1{font-size:28px;letter-spacing:2px;font-family:Georgia,serif}
+.hbtn{background:#3a3a3c;color:#fff;border:0;border-radius:6px;padding:8px 12px;font-weight:bold;cursor:pointer;font-size:14px}
+#toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#fff;color:#121213;padding:10px 16px;border-radius:6px;font-weight:bold;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+#toast.show{opacity:1}
+#board{display:grid;grid-template-rows:repeat(6,1fr);gap:5px;margin:18px 0;width:min(330px,86vw)}
+.row{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.tile{aspect-ratio:1;border:2px solid #3a3a3c;display:flex;align-items:center;justify-content:center;font-size:clamp(24px,8vw,32px);font-weight:bold;text-transform:uppercase}
+.tile.filled{border-color:#565758;animation:pop .1s}
+.tile.flip{animation:flip .5s ease}
+.tile.correct{background:#538d4e;border-color:#538d4e}
+.tile.present{background:#b59f3b;border-color:#b59f3b}
+.tile.absent{background:#3a3a3c;border-color:#3a3a3c}
+.row.shake{animation:shake .4s}
+.row.win .tile{animation:jump .5s ease both}
+.row.win .tile:nth-child(2){animation-delay:.1s}.row.win .tile:nth-child(3){animation-delay:.2s}
+.row.win .tile:nth-child(4){animation-delay:.3s}.row.win .tile:nth-child(5){animation-delay:.4s}
+@keyframes pop{50%{transform:scale(1.1)}}
+@keyframes flip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes jump{40%{transform:translateY(-14px)}70%{transform:translateY(3px)}}
+#kb{width:min(500px,98vw);padding:0 4px 16px}
+.krow{display:flex;gap:6px;justify-content:center;margin-bottom:6px}
+.key{flex:1;height:54px;border:0;border-radius:5px;background:#818384;color:#fff;font-weight:bold;font-size:14px;cursor:pointer;text-transform:uppercase;max-width:44px}
+.key.wide{flex:1.5;max-width:66px;font-size:12px}
+.key.correct{background:#538d4e}.key.present{background:#b59f3b}.key.absent{background:#3a3a3c}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;z-index:8}
+.ov.hide{display:none}
+.card{background:#1f1f21;border-radius:12px;padding:26px;text-align:center;max-width:340px;width:90%;display:flex;flex-direction:column;gap:12px}
+.card h2{font-size:28px}.card p{line-height:1.5;color:#ccc}
+.card .hbtn{background:#538d4e;padding:12px;font-size:16px}
+<\/style>
+<\/head>
+<body>
+<header>
+ <div id="wtime" style="width:80px;font-weight:bold;font-size:20px">02:30<\/div>
+ <h1>WORDLE<\/h1>
+ <button class="hbtn" id="newBtn" style="width:80px">Ván mới<\/button>
+<\/header>
+<div id="toast"><\/div>
+<div id="board"><\/div>
+<div id="kb"><\/div>
+
+<div class="ov" id="start">
+ <div class="card">
+  <h2>WORDLE<\/h2>
+  <p>Đoán từ tiếng Anh gồm 5 chữ cái trong 6 lượt và <b>2 phút 30 giây<\/b>. Giải càng nhanh, điểm càng cao!<br>
+  <b style="color:#538d4e">Xanh lá<\/b>: đúng chữ, đúng vị trí.<br>
+  <b style="color:#b59f3b">Vàng<\/b>: có chữ nhưng sai vị trí.<br>
+  <b style="color:#818384">Xám<\/b>: không có chữ này.<br>
+  Gõ bằng bàn phím hoặc bấm bàn phím trên màn hình.<\/p>
+  <button class="hbtn" id="startBtn">Bắt đầu chơi<\/button>
+ <\/div>
+<\/div>
+<div class="ov hide" id="end">
+ <div class="card">
+  <h2 id="etitle"><\/h2>
+  <p id="etext"><\/p>
+  <button class="hbtn" id="again">Chơi ván mới<\/button>
+ <\/div>
+<\/div>
+
+<script>
+const WORDS=`swipe about above actor adore adult after again agree ahead alarm album alert alike alive alley allow alone along alter amber among ample angel anger angle angry ankle anvil apart apple apply arena argue arise armed arrow aside asset attic avoid awake award aware bacon badge badly baker baron basic basil basis bathe beach beard beast begin beige being belly below bench berry bible bingo birth bison black blade blame blank blast blaze bleak blend bless blind block blood bloom bluff blush board boast bonus boost booth bound boxer brace brain brake brand brass brave bravo bread break brick bride brief bring brisk broad broke broom brown brush buddy build bulky bully bunch burst buyer cabin cable cacao camel candy canoe cargo carry carve catch cause cedar chain chair chalk chaos charm chart chase cheap check cheek cheer chess chest chick chief child chill choir chose chunk cider cigar civil claim clash class clean clear clerk click cliff climb cling clock close cloth cloud clown coach coast cobra color comet coral couch could count court cover crack craft crane crash crate crawl crazy cream creek creep crest cried crime crisp cross crowd crown crush curry curve cycle daily dairy daisy dance dealt death decay decor decoy deity delay demon denim depth devil diary diner dirty ditch dizzy donor donut doubt dough dowry dozen draft drain drama drank drawn dream dress dried drift drill drink drive drove dwarf eager eagle early earth eerie eight elbow elder elect elite ember empty enemy enjoy enter envoy epoch equal equip erase error essay event every evoke exact exile exist extra fable faith false fancy fault feast fence feral fever fewer fiber field fifth fifty fight final first flair flame flash flask fleet flesh fling float flock flood floor flour fluid flute focus foggy force forge forte forth forty forum found frame fresh front frost fruit fungi funny gamma gauge gecko genre ghost giant given glass glide globe gloom glory glove glued gnome grace grade grain grand grant grape graph grass great green greet grief grill gripe group grove gruel guard guess guest guide gummy gypsy habit happy harsh haste hasty hatch haven hazel heart heavy hedge hello hence heron hinge hobby honey honor horse hotel house hover human humor hurry hyena icing ideal igloo image imply index inlet inner input irony issue ivory jaunt jelly jewel joint joker jolly judge juice kayak khaki kiosk knife knock known koala label labor lance lapse large laser latch later laugh layer learn lease least leave legal lemon lemur level light lilac limit linen liver llama local lodge lofty logic loose lotus lover lower lucky lunch lusty lyric magic major maker mango maple march marsh mason match maybe mayor meant medal media melon mercy merge merit metal meter might mimic minor minus mirth mixed model moist molar money month moose moral mossy motor mound mount mouse mouth movie mulch mural music nacho naked nanny nasty needs nerve never newly niche night ninja noble noise north novel nurse nylon oasis occur ocean offal offer often olive onion onset opera orbit order organ other otter ought ounce outer owner oxide paint panda panel panic pansy paper parka parry party pasta patch pause peace peach pearl pedal penny perch perky petal phase phone photo piano piece pilot pitch pixel pizza place plain plane plant plate plaza plumb plush point poise polar polka poppy pound power prank prawn press price pride prime print prior prism prize prone proof proud prove pulse punch pupil purse quail quart queen quest quick quiet quilt quirk quite quota rabbi radio rainy raise rally ranch range rapid ratio raven razor reach react ready realm rebel rebus refer relax relic remix reply rhyme rider ridge right rinse risky rival river rivet roast robot rocky rodeo rogue rough round route royal rumor rural rusty saint salad salon salsa sandy satin sauce scale scalp scare scarf scene scope score scout screw sedan sense serve seven shade shake shall shape share shark sharp shawl sheep sheet shelf shell shift shine shiny shirt shock shoot shore short shout shown shrub siege sight silly since sixth sixty skate skill skirt sleep slice slide sloth slump small smart smash smell smile smoke snack snake sneak snowy soggy solid solve sorry sound south space spade spare spark speak speed spell spend spice spine spoke spoon spore sport spray squad squid stack staff stage stair stake stamp stand stare start state steak steal steam steel steep stern stick still stink stone stood store storm story stove straw strip stuck study stuff stump style sugar suite sulky sunny super surge swamp swarm sweat sweet swept swift swing sword swore syrup tabby table taboo talon tango tapir taste tasty teach tears teeth tempo tenor thank theme there thick thing think third thorn those three threw throw thumb tidal tiger tight timer tired title toast today token tooth topic total touch tough towel tower toxic trace track trade trail train trash treat trend trial tribe trick tried troop truck truly trunk trust truth tulip tummy twice twist ultra umbra uncle under unfit union unite unity until upper upset urban usher usual vague valid value valve vapor vault video vigor viola virus visit vital vivid vodka voice vowel wagon waltz waste watch water weary weave wedge whale wharf wheat wheel where which while whisk white whole whose widow windy witty woman world worry worse worst worth would wound write wrong wrote yacht yield young youth yummy zebra zesty
+
+about above actor adult after again agree ahead alarm album alert alike alive allow alone along alter among angel anger angle angry apart apple apply arena argue arise armed arrow aside asset avoid awake award aware badge baker basic basis beach beard beast begin being below bench berry birth black blade blame blank blast blaze bleak blend bless blind block blood bloom board boast bonus boost booth bound brain brake brand brave bread break brick bride brief bring broad broke brown brush build bunch burst buyer cabin cable candy carry carve catch cause chain chair chalk charm chart chase cheap check cheek cheer chess chest chick chief child chill choir chose chunk civil claim class clean clear clerk click cliff climb clock close cloth cloud clown coach coast color couch could count court cover crack craft crane crash crawl crazy cream crime crisp cross crowd crown crush curve cycle daily dairy dance death delay depth diary dirty dizzy doubt dozen draft drain drama drank dream dress dried drift drill drink drive drove eager eagle early earth eight elbow elder elect empty enemy enjoy enter equal error essay event every exact exist extra faith false fancy fault feast fence fever fewer field fifth fifty fight final first flame flash fleet flesh float flock flood floor flour fluid focus force forge forth forty forum found frame fresh front frost fruit funny ghost giant given glass globe glory glove grace grade grain grand grant grape graph grass great green greet grief group guard guess guest guide habit happy harsh heart heavy hello hence honey honor horse hotel house human humor hurry ideal image index inner input issue ivory jelly jewel joint judge juice knife knock known label labor large laser later laugh layer learn lease least leave legal lemon level light limit linen liver local logic loose lover lower lucky lunch magic major maker march match maybe mayor medal media melon mercy merge merit metal meter might minor minus mixed model money month moral motor mount mouse mouth movie music naked nasty nerve never newly night noble noise north novel nurse occur ocean offer often olive onion opera orbit order organ other ought outer owner paint panel paper party pasta patch pause peace peach pearl penny phase phone photo piano piece pilot pitch pizza place plain plane plant plate plaza point polar pound power press price pride prime print prior prize proof proud prove pupil purse queen quick quiet quite radio raise rally ranch range rapid ratio reach react ready realm rebel refer relax reply rider ridge right rival river roast robot rocky rough round route royal rural salad sauce scale scare scene scope score sense serve seven shade shake shall shape share sharp sheep sheet shelf shell shift shine shiny shirt shock shoot shore short shout shown sight silly since sixth skill skirt sleep slice slide small smart smell smile smoke snake solid solve sorry sound south space spare speak speed spell spend spice spoke sport spray squad stack staff stage stair stake stamp stand stare start state steak steal steam steel steep stick still stone stood store storm story stove straw strip stuck study stuff style sugar suite sunny super sweet swept swift swing sword table taste teach tears teeth thank theme there thick thing think third those three threw throw thumb tiger tight timer tired title toast today token tooth topic total touch tough towel tower toxic trace track trade trail train trash treat trend trial tribe trick tried troop truck truly trunk trust truth twice twist uncle under union unite unity until upper upset urban usual valid value video virus visit vital voice waste watch water wheat wheel where which while white whole whose woman world worry worse worst worth would wound write wrong wrote yield young youth
+adore alley amber ample anvil attic bacon badly baron basil bathe beige belly bible bingo bison blush bluff boxer brace brass bravo brisk broom buddy bulky bully cacao camel canoe cargo cedar chaos cider cigar clash cling cobra comet coral crate creek creep crest cried curry daisy dealt decay decor decoy deity demon denim devil diner ditch donut dough dowry draft drawn dwarf eerie elite ember envoy epoch equip erase evoke exile fable feral fiber flair flask fling flute foggy forte fungi gamma gauge gecko genre glide gloom glued gnome grill gripe grove gruel gummy gypsy hasty haste hatch haven hazel hedge heron hinge hobby hover hyena icing igloo inlet irony jaunt jolly joker kayak khaki kiosk koala lance lapse latch lemur lilac llama lodge lofty lotus lusty lyric mango maple marsh mason mimic mirth moist molar moose mossy mound mulch mural nacho nanny niche ninja nylon oasis occur offal onset otter ounce oxide panda panic pansy parka parry pedal perch perky petal pixel plumb plush poise polka poppy prank prawn prism prone pulse punch quail quart quest quilt quirk quota rabbi rainy raven razor rebus relic remix rhyme rinse risky rivet rodeo rogue rumor rusty saint salon salsa sandy satin scalp scarf scout screw sedan shark shawl shrub siege sixty skate sloth slump smash snack sneak snowy soggy spade spark spine spoon spore squid stern stink stump sulky surge swamp swarm sweat swore syrup tabby taboo talon tango tapir tasty tempo tenor thorn tidal tulip tummy tuxedo ultra umbra unfit usher vague valve vapor vault vigor viola vivid vodka vowel wagon waltz weary weave wedge whale wharf whisk widow windy witty yacht yummy zebra zesty
+`.split(/\s+/).filter(w=>w.length===5);
+const WORDSET=new Set(WORDS);
+const $=id=>document.getElementById(id);
+const ROWS=['qwertyuiop','asdfghjkl','+zxcvbnm-'];
+let answer,row,col,over,busy,guess=[],tleft=150,wtimer=null,solvedLeft=0;
+const wfmt=()=>String(Math.floor(tleft/60)).padStart(2,'0')+':'+String(tleft%60).padStart(2,'0');
+
+function build(){
+  const b=$('board');b.innerHTML='';
+  for(let r=0;r<6;r++){const d=document.createElement('div');d.className='row';
+    for(let c=0;c<5;c++){const t=document.createElement('div');t.className='tile';d.appendChild(t)}
+    b.appendChild(d)}
+  const kb=$('kb');kb.innerHTML='';
+  ROWS.forEach(r=>{const d=document.createElement('div');d.className='krow';
+    [...r].forEach(ch=>{const k=document.createElement('button');
+      k.className='key'+(ch==='+'||ch==='-'?' wide':'');
+      if(ch==='+'){k.textContent='Enter';k.dataset.k='Enter'}
+      else if(ch==='-'){k.textContent='⌫';k.dataset.k='Backspace'}
+      else{k.textContent=ch;k.dataset.k=ch}
+      k.onclick=()=>{k.blur();press(k.dataset.k)};d.appendChild(k)});
+    kb.appendChild(d)});
+}
+function newGame(){
+  answer='swipe';
+  row=0;col=0;over=false;busy=false;guess=[];
+  build();
+  tleft=150;solvedLeft=0;$('wtime').textContent=wfmt();$('wtime').style.color='#fff';
+  clearInterval(wtimer);
+  wtimer=setInterval(()=>{
+    tleft--;$('wtime').textContent=wfmt();if(tleft<=30)$('wtime').style.color='#ffd23f';
+    if(tleft<=0){clearInterval(wtimer);if(over)return;over=true;finish(false,true)}
+  },1000);
+  $('start').classList.add('hide');$('end').classList.add('hide');
+}
+function toast(t,ms=1400){const e=$('toast');e.textContent=t;e.classList.add('show');
+  clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),ms)}
+function tile(r,c){return $('board').children[r].children[c]}
+function press(k){
+  if(over||busy)return;
+  if(k==='Enter')return submit();
+  if(k==='Backspace'){if(col>0){col--;const t=tile(row,col);t.textContent='';t.classList.remove('filled')}return}
+  if(/^[a-z]$/.test(k)&&col<5){const t=tile(row,col);t.textContent=k;t.classList.add('filled');col++}
+}
+function evaluate(g){
+  const res=Array(5).fill('absent'),cnt={};
+  for(let i=0;i<5;i++){if(g[i]===answer[i])res[i]='correct';else cnt[answer[i]]=(cnt[answer[i]]||0)+1}
+  for(let i=0;i<5;i++){if(res[i]!=='correct'&&cnt[g[i]]>0){res[i]='present';cnt[g[i]]--}}
+  return res;
+}
+function paintKey(l,s){
+  const k=document.querySelector(`.key[data-k="${l}"]`);if(!k)return;
+  const rank={absent:1,present:2,correct:3};
+  const cur=['correct','present','absent'].find(c=>k.classList.contains(c));
+  if(cur&&rank[cur]>=rank[s])return;
+  k.classList.remove('correct','present','absent');k.classList.add(s);
+}
+function submit(){
+  if(col<5){shake();return toast('Chưa đủ 5 chữ cái')}
+  let g='';for(let c=0;c<5;c++)g+=tile(row,c).textContent;
+  if(!WORDSET.has(g)){shake();return toast('Từ không có trong danh sách')}
+  busy=true;
+  if(g===answer){solvedLeft=tleft;clearInterval(wtimer)}
+  const res=evaluate(g),r=row;
+  for(let i=0;i<5;i++){
+    setTimeout(()=>{const t=tile(r,i);t.classList.add('flip');
+      setTimeout(()=>{t.classList.add(res[i]);paintKey(g[i],res[i])},250)},i*300);
+  }
+  setTimeout(()=>{
+    busy=false;
+    if(over)return;
+    if(g===answer){over=true;$('board').children[r].classList.add('win');
+      toast(['Thiên tài!','Tuyệt vời!','Rất giỏi!','Hay lắm!','Suýt soát!','Phù!'][r],1800);
+      setTimeout(()=>finish(true),1600)}
+    else if(r===5){over=true;clearInterval(wtimer);finish(false)}
+  },5*300+300);
+  row++;col=0;
+}
+function shake(){const e=$('board').children[row];e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}
+function finish(win,timeout){clearInterval(wtimer);const used=150-solvedLeft;try{parent.postMessage({rq:1,game:'wd',raw:win?1:0,tries:row,left:solvedLeft,detail:win?'Đoán đúng sau '+row+' lượt, '+used+' giây':(timeout?'Hết giờ':'Hết lượt')},'*')}catch(e){}
+  $('etitle').textContent=win?'Bạn thắng! 🎉':(timeout?'Hết giờ! ⏰':'Hết lượt!');
+  $('etext').innerHTML=win?`Bạn đoán đúng từ <b>${answer.toUpperCase()}<\/b> sau ${row} lượt.`
+    :`Từ cần tìm là <b>${answer.toUpperCase()}<\/b>. Thử lại nhé!`;
+  $('end').classList.remove('hide');
+}
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if($('start').classList.contains('hide')===false){if(e.key==='Enter')newGame();return}
+  if(!$('end').classList.contains('hide')){if(e.key==='Enter')newGame();return}
+  const k=e.key.length===1?e.key.toLowerCase():e.key;
+  if(k==='Enter'||k==='Backspace'||/^[a-z]$/.test(k)){e.preventDefault();press(k)}
+});
+$('startBtn').onclick=newGame;$('again').onclick=newGame;$('newBtn').onclick=newGame;
+build();
+<\/script>
+<\/body>
+<\/html>
+</script>
+<script type="text/plain" id="src-run"><!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Run & Quiz<\/title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#000;overflow:hidden;font-family:"Trebuchet MS",Arial,sans-serif;touch-action:none}
+body{display:flex;align-items:center;justify-content:center}
+#wrap{position:relative;width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;container-type:inline-size;user-select:none}
+canvas{width:100%;height:100%;display:block}
+.ov{position:absolute;inset:0;background:rgba(10,30,60,.78);display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;color:#fff;gap:2cqw;padding:3cqw}
+.ov.hide{display:none}
+.ov h1{font-size:6cqw;text-shadow:0 .3cqw 0 #0006}
+.ov h2{font-size:2.6cqw;max-width:78cqw;line-height:1.3}#qn{font-size:1.8cqw;opacity:.8}#qtm{font-size:2.2cqw;font-weight:bold}#qb{display:flex;flex-direction:column;align-items:center;gap:1.2cqw}#qf{font-size:2cqw;font-weight:bold;min-height:2.6cqw;max-width:80cqw}.tiles{display:flex;flex-wrap:wrap;gap:1cqw;justify-content:center;max-width:76cqw}.opt.tl{font-size:2cqw;padding:.8cqw 1.8cqw;text-align:center}.opt:disabled{opacity:.3}#sq{min-height:3cqw;font-size:2.1cqw;color:#ffd75e;max-width:82cqw}#tin{font-family:inherit;font-size:3cqw;padding:1cqw;text-align:center;text-transform:uppercase;border-radius:2cqw;border:.3cqw solid #fff;width:42cqw}
+.ov p{font-size:2cqw;max-width:66cqw;line-height:1.55}
+.btn{font-family:inherit;font-weight:bold;font-size:2.6cqw;padding:1.2cqw 5cqw;border:0;border-radius:3cqw;background:linear-gradient(#ffd75e,#f0a22e);color:#3a2a10;cursor:pointer;box-shadow:0 .5cqw 0 #b9731a}
+.btn:active{transform:translateY(.4cqw);box-shadow:0 .1cqw 0 #b9731a}
+#opts{display:flex;flex-direction:column;gap:1.3cqw;width:50cqw}
+.opt{font-family:inherit;font-size:2.4cqw;font-weight:bold;padding:1cqw 2cqw;border:.3cqw solid #fff;border-radius:2cqw;background:#fff;color:#1f3a6b;cursor:pointer;text-align:left}
+.opt b{display:inline-block;width:3.4cqw;height:3.4cqw;line-height:3.4cqw;text-align:center;border-radius:50%;background:#1f3a6b;color:#fff;margin-right:1.5cqw;font-size:2cqw}
+.opt.ok{background:#3ecf5a;color:#fff;border-color:#3ecf5a}.opt.bad{background:#e0434b;color:#fff;border-color:#e0434b}
+#pad{position:absolute;left:2cqw;right:2cqw;bottom:2cqw;display:none;justify-content:space-between;pointer-events:none}
+#pad div{display:flex;gap:1.5cqw}
+#pad button{pointer-events:auto;width:9cqw;height:9cqw;border:0;border-radius:50%;background:rgba(255,255,255,.55);font-size:4cqw;color:#1f3a6b}
+@media (hover:none){#pad{display:flex}}
+<\/style>
+<\/head>
+<body>
+<div id="wrap">
+ <canvas id="c" width="960" height="540"><\/canvas>
+ <div id="pad"><div><button data-m="L">◀<\/button><button data-m="R">▶<\/button><\/div><div><button data-m="U">▲<\/button><button data-m="D">▼<\/button><\/div><\/div>
+ <div class="ov" id="menu">
+  <h1>RUN &amp; QUIZ<\/h1>
+  <p>Nhân vật tự động chạy. Chuyển làn bằng <b>↑ ↓<\/b> hoặc <b>W S<\/b>, di chuyển tới lui bằng <b>← →<\/b> hoặc <b>A D<\/b> (hoặc vuốt trên điện thoại).<br>⚠️ <b>Chế độ khó tối đa<\/b>: tốc độ cao, ong dày đặc, mỗi câu hỏi có đồng hồ đếm ngược. Chạm vào <b>cánh cửa<\/b> để trả lời lần lượt <b>7 câu hỏi<\/b> (trắc nghiệm, sắp xếp chữ, sắp xếp thứ tự). Trả lời đủ 7 câu để chiến thắng! Nhặt 🛡️ và ❤️ để sống sót.<\/p>
+  <button class="btn" id="go">Bắt đầu<\/button>
+ <\/div>
+ <div class="ov hide" id="quiz"><small id="qn"><\/small><h2 id="qt"><\/h2><div id="qtm"><\/div><div id="qb"><\/div><div id="qf"><\/div><\/div>
+ <div class="ov hide" id="over">
+  <h1 id="ot">Game Over<\/h1>
+  <p id="res"><\/p>
+  <button class="btn" id="again">Chơi lại<\/button>
+ <\/div>
+<\/div>
+
+<script>
+const $=id=>document.getElementById(id),cv=$('c'),x=cv.getContext('2d'),W=960,H=540;
+const LY=[395,452,509],md=(a,n)=>((a%n)+n)%n,shuf=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+const QS=[
+{t:'mc',q:'A _______ product is easy for everyday people to use without confusion.',o:['user-friendly','top-of-the-range','classic'],a:'user-friendly',s:15},
+{t:'mc',q:'Before releasing a new gadget to the market, the team runs careful _______ to check for errors.',o:['swipe','product testing','place'],a:'product testing',s:15},
+{t:'tx',q:'Sắp xếp các chữ cái sau thành từ có nghĩa:',l:'E - A - P - C - L',h:'Gợi ý: Đặt, để',a:'PLACE',s:15},
+{t:'tx',q:'Sắp xếp các chữ cái sau thành từ có nghĩa:',l:'E - T - A - M - O - U - D - T - A',h:'Gợi ý: Được tự động hóa',a:'AUTOMATED',s:15},
+{t:'tx',q:'Sắp xếp các chữ cái sau thành từ có nghĩa:',l:'T - C - A - E - R - T - N - I',h:'Gợi ý: Tương tác',a:'INTERACT',s:15},
+{t:'od',q:'Hãy sắp xếp các nhóm tính từ theo đúng thứ tự chuẩn của OSASCOMP:',o:['Colour','Age','Purpose','Opinion','Material','Size','Origin','Shape'],a:['Opinion','Size','Age','Shape','Colour','Origin','Material','Purpose'],s:15},
+{t:'od',q:'Sắp xếp các thành phần sau thành cụm từ hoàn chỉnh:',o:['leather','a','stylish','bag','Italian'],a:['a','stylish','Italian','leather','bag'],e:'(a stylish Italian leather bag: Opinion → Origin → Material → Noun)',s:15}];
+const T=[...Array(9)].map((_,i)=>({x:i*130+Math.random()*60,h:60+Math.random()*70,c:['#3a9a3a','#58a84a','#7fbf8a'][i%3]}));
+let S,st='menu',an=0,cur=null,best=0;const K={};
+try{best=+localStorage.getItem('rq_best')||0}catch(e){}
+
+function reset(){S={t:0,off:0,sc:0,hp:3,sh:0,inv:0,ok:0,lane:1,px:200,py:LY[1],spd:940,obj:[],fx:[],qi:0,tm:{w:.5,d:3,i:30}}}
+function start(){reset();st='play';['menu','over','quiz'].forEach(i=>$(i).classList.add('hide'))}
+function mv(d){if(st==='play')S.lane=Math.max(0,Math.min(2,S.lane+d))}
+function fx(t,c){S.fx.push({t,x:S.px,y:S.py-140,l:1,c:c||'#fff'})}
+function spawn(k){if(k==='wasp'&&new Set(S.obj.filter(o=>o.k==='wasp'&&o.x>W-260).map(o=>o.l)).size>=2)return;for(let n=0;n<6;n++){const l=Math.random()*3|0;if(!S.obj.some(o=>o.l===l&&Math.abs(o.x-(W+60))<240)){S.obj.push({k,l,x:W+60,a:Math.random()*6});return}}}
+function hurt(){
+  if(S.sh){S.sh=0;fx('Khiên vỡ!','#7fe0ff')}
+  else{S.hp--;fx('-1 ❤️','#ff7b7b');if(S.hp<=0)over()}
+  S.inv=.9;
+}
+function over(w){$('ot').textContent=w?'Hoàn thành! 🎉':'Game Over';if(w)S.sc+=500+S.hp*150;try{parent.postMessage({rq:1,game:'run',raw:Math.floor(S.sc),detail:S.ok+'/7 câu đúng'+(w?' · hoàn thành':'')},'*')}catch(e){}
+  st='over';const s=Math.floor(S.sc);if(s>best){best=s;try{localStorage.setItem('rq_best',s)}catch(e){}}
+  $('res').innerHTML=`Điểm: <b>${s}<\/b> &nbsp;|&nbsp; Câu đúng: <b>${S.ok}<\/b> &nbsp;|&nbsp; Kỷ lục: <b>${best}<\/b>`;
+  $('over').classList.remove('hide');
+}
+const mk=(t,f)=>{const e=document.createElement('button');e.className='btn';e.style.cssText='font-size:2cqw;padding:.8cqw 3cqw';e.textContent=t;e.onclick=f;return e};
+function ask(){
+  const q=QS[S.qi++];cur={q,lock:0,seq:[],left:q.s};st='quiz';
+  $('qn').textContent='Câu '+S.qi+'/7';$('qt').textContent=q.q;$('qf').textContent='';
+  const b=$('qb');b.innerHTML='';
+  if(q.l){const l=document.createElement('div');l.style.cssText='font-size:3.6cqw;font-weight:bold;color:#ffd75e';l.textContent=q.l;b.appendChild(l)}
+  if(q.h){const h=document.createElement('div');h.style.fontSize='2cqw';h.textContent=q.h;b.appendChild(h)}
+  if(q.t==='mc'){
+    const o=document.createElement('div');o.id='opts';
+    shuf(q.o).forEach((c,i)=>{const e=document.createElement('button');e.className='opt';e.dataset.c=c;e.innerHTML='<b>'+'ABC'[i]+'<\/b>'+c;e.onclick=()=>fin(c===q.a);o.appendChild(e)});
+    b.appendChild(o);
+  }else if(q.t==='tx'){
+    const i=document.createElement('input');i.id='tin';i.autocomplete='off';i.placeholder='Nhập đáp án';
+    const k=mk('Gửi',()=>fin(i.value.trim().toUpperCase()===q.a));
+    i.onkeydown=e=>{if(e.key==='Enter')k.click()};b.append(i,k);setTimeout(()=>i.focus(),60);
+  }else{
+    const sq=document.createElement('div');sq.id='sq';sq.textContent='…';
+    const t=document.createElement('div');t.className='tiles';
+    const chk=mk('Kiểm tra',()=>{if(cur.seq.length===q.o.length)fin(cur.seq.join('|')===q.a.join('|'))});
+    shuf(q.o).forEach(c=>{const e=document.createElement('button');e.className='opt tl';e.textContent=c;
+      e.onclick=()=>{if(cur.lock||e.disabled)return;e.disabled=true;cur.seq.push(c);sq.textContent=cur.seq.join(' → ')};t.appendChild(e)});
+    const rs=mk('Chọn lại',()=>{if(cur.lock)return;cur.seq=[];sq.textContent='…';[...t.children].forEach(e=>e.disabled=false)});
+    b.append(sq,t,rs,chk);
+  }
+  $('qtm').textContent='⏱ '+cur.left+'s';$('qtm').style.color='#ffd75e';
+  cur.tm=setInterval(()=>{cur.left--;$('qtm').textContent='⏱ '+cur.left+'s';if(cur.left<=5)$('qtm').style.color='#ff6b6b';if(cur.left<=0)fin(false,1)},1000);
+  $('quiz').classList.remove('hide');
+}
+function fin(ok,to){
+  if(cur.lock)return;cur.lock=1;clearInterval(cur.tm);
+  const q=cur.q,ans=Array.isArray(q.a)?q.a.join(' → '):q.a;
+  if(q.t==='mc')[...$('opts').children].forEach(e=>{if(e.dataset.c===q.a)e.classList.add('ok')});
+  $('qf').style.color=ok?'#8dff8d':'#ff9a9a';
+  $('qf').textContent=ok?'✓ Chính xác!':(to?'⏰ Hết giờ! ':'✗ Sai! ')+'Đáp án: '+ans;
+  if(q.e)$('qf').textContent+='  '+q.e;
+  setTimeout(()=>{
+    if(ok){S.sc+=200;S.ok++;fx('+200 ✓','#8dff8d')}else hurt();
+    $('quiz').classList.add('hide');S.inv=Math.max(S.inv,1);
+    if(st==='quiz'){if(S.qi>=7)over(1);else st='play'}
+  },ok?1200:2800);
+}
+function upd(dt){
+  const s=S;s.t+=dt;an+=dt;
+  s.spd=940;s.off+=s.spd*dt;s.sc+=dt*s.spd/60;
+  const df=1,dx=((K.arrowright||K.d)?1:0)-((K.arrowleft||K.a)?1:0);
+  s.px=Math.max(90,Math.min(600,s.px+dx*380*dt));
+  s.py+=(LY[s.lane]-s.py)*Math.min(1,dt*14);s.inv=Math.max(0,s.inv-dt);
+  if((s.tm.w-=dt)<=0){spawn('wasp');if(Math.random()<.4)spawn('wasp');s.tm.w=Math.max(.4,1.1-df*.7)*(.6+Math.random()*.8)}
+  if((s.tm.d-=dt)<=0){if(s.qi<7&&!s.obj.some(o=>o.k==='door'))spawn('door');s.tm.d=4+Math.random()*2}
+  if((s.tm.i-=dt)<=0){spawn(Math.random()<.5?'shield':'heart');s.tm.i=28+Math.random()*12}
+  for(const o of s.obj){
+    o.x-=(s.spd+(o.k==='wasp'?140+df*200:0))*dt;
+    if(o.dead||Math.abs(o.x-s.px)>(o.k==='door'?50:42)||Math.abs(LY[o.l]-s.py)>30)continue;
+    if(o.k==='wasp'){if(s.inv>0)continue;o.dead=1;hurt()}
+    else if(o.k==='shield'){o.dead=1;s.sh=1;fx('Khiên! 🛡️','#7fe0ff')}
+    else if(o.k==='heart'){o.dead=1;if(s.hp<5){s.hp++;fx('+1 ❤️','#ff9aa8')}else{s.sc+=50;fx('+50','#ffe66b')}}
+    else if(o.k==='door'){o.dead=1;ask();break}
+  }
+  s.obj=s.obj.filter(o=>o.x>-100&&!o.dead);
+  s.fx.forEach(f=>{f.l-=dt*.8;f.y-=40*dt});s.fx=s.fx.filter(f=>f.l>0);
+}
+const rr=(a,b,w,h,r)=>{x.beginPath();x.roundRect(a,b,w,h,r)};
+const em=(e,a,b,s)=>{x.font=s+'px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,a,b)};
+function dObj(o){
+  const y=LY[o.l];x.save();x.fillStyle='rgba(0,0,0,.22)';x.beginPath();x.ellipse(o.x,y,26,7,0,0,7);x.fill();
+  if(o.k==='door'){
+    x.shadowColor='#ffe66b';x.shadowBlur=18+Math.sin(an*6)*8;x.fillStyle='#7a4a22';rr(o.x-38,y-132,76,132,10);x.fill();x.shadowBlur=0;
+    x.fillStyle='#a8692f';rr(o.x-30,y-124,60,118,6);x.fill();
+    x.fillStyle='#ffe66b';x.beginPath();x.arc(o.x+18,y-62,5,0,7);x.fill();
+    x.fillStyle='#fff';x.font='bold 44px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText('?',o.x-4,y-76);
+  }else if(o.k==='wasp')em('🐝',o.x,y-40+Math.sin(an*6+o.a)*12,58);
+  else{
+    const b=y-50+Math.sin(an*4+o.a)*6;x.fillStyle='rgba(255,255,255,.4)';x.beginPath();x.arc(o.x,b,30,0,7);x.fill();
+    em(o.k==='shield'?'🛡️':'❤️',o.x,b,36);
+  }
+  x.restore();
+}
+function dPlayer(){
+  const s=S,sc=.9+(s.py-395)/570,sw=Math.sin(an*14)*(st==='play'?.8:0);
+  x.save();x.translate(s.px,s.py);x.scale(sc,sc);
+  if(s.inv>0&&Math.floor(an*14)%2)x.globalAlpha=.4;
+  x.fillStyle='rgba(0,0,0,.22)';x.beginPath();x.ellipse(0,0,28,8,0,0,7);x.fill();
+  x.lineCap='round';
+  for(const d of[-1,1]){
+    const fx_=d*sw*26,fy=-6-Math.max(0,-d*sw)*16;
+    x.strokeStyle='#1f2d5c';x.lineWidth=14;x.beginPath();x.moveTo(0,-42);x.lineTo(fx_,fy);x.stroke();
+    x.fillStyle='#9aa';x.beginPath();x.ellipse(fx_+6,fy+2,10,5,0,0,7);x.fill();
+  }
+  x.fillStyle='#6a9bff';rr(-22,-90,44,52,12);x.fill();
+  x.strokeStyle='#ffd2b0';x.lineWidth=9;
+  for(const d of[-1,1]){x.beginPath();x.moveTo(d*18,-78);x.lineTo(d*18-d*sw*20+6,-52);x.stroke()}
+  x.fillStyle='#ffd2b0';x.beginPath();x.arc(0,-114,27,0,7);x.fill();
+  x.fillStyle='#522420';x.beginPath();x.moveTo(-29,-108);
+  [[-32,-130],[-20,-148],[-10,-134],[0,-160],[10,-136],[22,-150],[30,-128],[30,-106]].forEach(p=>x.lineTo(p[0],p[1]));
+  x.closePath();x.fill();
+  x.fillStyle='#fff';[4,18].forEach(a=>{x.beginPath();x.ellipse(a,-108,7,7,0,0,7);x.fill()});
+  x.fillStyle='#111';[6,20].forEach(a=>{x.beginPath();x.arc(a,-108,4,0,7);x.fill()});
+  x.fillStyle='rgba(255,120,140,.5)';[[-9,-97],[26,-97]].forEach(p=>{x.beginPath();x.arc(p[0],p[1],5,0,7);x.fill()});
+  x.strokeStyle='#d33';x.lineWidth=3;x.beginPath();x.arc(10,-96,5,.2,Math.PI-.2);x.stroke();
+  if(s.sh){x.globalAlpha=1;x.fillStyle='rgba(90,200,255,.22)';x.strokeStyle='#7fe0ff';x.lineWidth=4;x.beginPath();x.arc(0,-70,78,0,7);x.fill();x.stroke()}
+  x.restore();
+}
+function draw(){
+  const s=S;let g=x.createLinearGradient(0,0,0,270);g.addColorStop(0,'#8fc4f2');g.addColorStop(1,'#dbe6f0');
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle='#a3be3e';x.beginPath();x.moveTo(0,310);for(let i=0;i<=W;i+=40)x.lineTo(i,262+Math.sin(i/170)*12+i*.02);x.lineTo(W,310);x.fill();
+  T.forEach(t=>{const px=md(t.x-s.off*.3,W+120)-60;
+    x.fillStyle='#7a3b1e';x.fillRect(px-4,250,8,36);x.fillStyle=t.c;x.beginPath();x.ellipse(px,262-t.h/2,22,t.h/2,0,0,7);x.fill()});
+  x.fillStyle='#dcdcdc';x.fillRect(0,300,W,55);x.fillStyle='#c9c9c9';
+  for(let i=0;i<6;i++){rr(md(i*220-s.off*.9,W+240)-120,314+(i%2)*20,110,24,8);x.fill()}
+  g=x.createLinearGradient(0,350,0,H);g.addColorStop(0,'#797985');g.addColorStop(1,'#42424f');
+  x.fillStyle='#a0a0a6';x.fillRect(0,345,W,12);x.fillStyle=g;x.fillRect(0,357,W,H-357);
+  x.fillStyle='#a2a2ad';
+  for(const y of[424,481])for(let k=0;k<6;k++)x.fillRect(md(k*260-s.off,1560)-150,y,150,7);
+  const all=[...s.obj].sort((a,b)=>a.l-b.l);
+  all.filter(o=>LY[o.l]<=s.py+5).forEach(dObj);dPlayer();all.filter(o=>LY[o.l]>s.py+5).forEach(dObj);
+  s.fx.forEach(f=>{x.globalAlpha=Math.min(1,f.l*1.5);x.font='bold 30px Arial';x.textAlign='center';x.strokeStyle='#0008';x.lineWidth=5;
+    x.strokeText(f.t,f.x,f.y);x.fillStyle=f.c;x.fillText(f.t,f.x,f.y);x.globalAlpha=1});
+  for(let i=0;i<5;i++){x.globalAlpha=i<s.hp?1:.22;em('❤️',48+i*56,50,44)}x.globalAlpha=1;
+  if(s.sh)em('🛡️',48+5*56+10,50,40);
+  g=x.createLinearGradient(0,24,0,124);g.addColorStop(0,'#f0c24b');g.addColorStop(1,'#e8a23a');
+  x.fillStyle=g;rr(W-240,24,216,100,26);x.fill();
+  x.fillStyle='#1f2a55';x.font='bold 54px Arial';x.textAlign='center';x.textBaseline='alphabetic';x.fillText(Math.floor(s.sc),W-132,80);
+  x.fillStyle='#5a3f12';x.font='bold 22px Arial';x.fillText('Total points',W-132,108);
+}
+let last=0;
+function loop(ts){
+  const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
+  if(st==='play')upd(dt);else if(st!=='quiz'){S.off+=110*dt;an+=dt}
+  draw();requestAnimationFrame(loop);
+}
+addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
+  if(st==='quiz'){const o=$('opts');if(o&&cur&&!cur.lock){const n=Math.max('123'.indexOf(k),'abc'.indexOf(k));if(n>=0&&o.children[n])o.children[n].click()}return}
+  if(st!=='play'){if(k==='enter')start();return}
+  if(!e.repeat){if(k==='arrowup'||k==='w')mv(-1);else if(k==='arrowdown'||k==='s')mv(1)}
+  K[k]=1;
+});
+addEventListener('keyup',e=>K[e.key.toLowerCase()]=0);
+let t0=null;
+cv.addEventListener('touchstart',e=>{t0=e.touches[0]},{passive:true});
+cv.addEventListener('touchend',e=>{
+  if(!t0)return;const t=e.changedTouches[0],dx=t.clientX-t0.clientX,dy=t.clientY-t0.clientY;t0=null;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<30)return;
+  if(Math.abs(dy)>Math.abs(dx))mv(dy<0?-1:1);
+  else{const k=dx>0?'arrowright':'arrowleft';K[k]=1;setTimeout(()=>K[k]=0,260)}
+});
+const pk={L:'arrowleft',R:'arrowright'};
+$('pad').addEventListener('pointerdown',e=>{const m=e.target.dataset.m;if(!m)return;if(m==='U')mv(-1);else if(m==='D')mv(1);else K[pk[m]]=1});
+['pointerup','pointerleave','pointercancel'].forEach(ev=>$('pad').addEventListener(ev,()=>{K.arrowleft=K.arrowright=0}));
+$('go').onclick=start;$('again').onclick=start;
+reset();requestAnimationFrame(loop);
+<\/script>
+<\/body>
+<\/html>
+</script>
+
+<script>
+const $=id=>document.getElementById(id);
+const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+const G={
+ ws:{n:'Wordshake',i:'🔤',d:'Ghép từ tiếng Anh từ bảng chữ cố định trong 2 phút 30 giây.',f:'Điểm game × 10'},
+ wd:{n:'Wordle',i:'🟩',d:'Đoán từ bí mật 5 chữ cái trong tối đa 6 lượt và 2 phút 30 giây. Giải càng nhanh điểm càng cao.',f:'Thắng: 100 + (7 − số lượt) × 50 + 6 × số giây còn lại · Hết giờ/thua: 0'},
+ run:{n:'Run & Quiz',i:'🏃',d:'Chạy, né ong, mở 7 cánh cửa trả lời câu hỏi. Độ khó tối đa!',f:'Điểm game × 1'}
+};
+/* ====== BẢNG XẾP HẠNG CHUNG (để bạn bè cùng xuất hiện) ======
+   Dán địa chỉ Firebase Realtime Database của bạn vào đây, ví dụ:
+   const DB_URL='https://ten-du-an-default-rtdb.asia-southeast1.firebasedatabase.app';
+   Hướng dẫn tạo (miễn phí, ~3 phút) nằm trong phần giải thích kèm file. */
+const DB_URL='';
+const ORDER=['ws','wd','run'];let flow=null,cdT=null;
+const SRC={};for(const k in G)SRC[k]=$('src-'+k).textContent.replace(/<\\\//g,'</');
+let me=Object.assign({name:'',ws:0,wd:0,run:0},LS('arc_me')||{}),rows=[],shared=false,db=null,uid=null,cur=null,seen={},remote=false;
+const BASE=DB_URL.replace(/\/+$/,'');
+function localId(){let i=LS('arc_uid');if(!i){i='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);LS('arc_uid',i)}return i}
+const tot=r=>(r.ws||0)+(r.wd||0)+(r.run||0);
+
+function persist(){
+  LS('arc_me',me);
+  if(!me.name){renderAll();return}
+  const rec={name:me.name,ws:me.ws,wd:me.wd,run:me.run,total:tot(me),t:Date.now()};
+  const b=LS('arc_board')||{};b[me.name]=rec;LS('arc_board',b);
+  if(remote){
+    fetch(BASE+'/players/'+uid+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(rec)})
+      .then(r=>{if(!r.ok)throw 0;pullBoard()}).catch(()=>{$('mode').textContent='⚠ Không ghi được lên bảng chung (kiểm tra DB_URL và quy tắc Firebase). Điểm chỉ được lưu trên máy này.'});
+  }else if(shared&&db&&uid)db.doc('players/'+uid).set(rec).catch(()=>{$('mode').textContent='⚠ Không ghi được lên bảng chung (cần quyền đóng góp). Điểm chỉ được lưu trên máy này.'});
+  renderAll();
+}
+function renderAll(){
+  $('pn').textContent=me.name||'Đặt tên';$('tp').textContent=tot(me);
+  const c=$('cards');c.innerHTML='';
+  for(const k in G){
+    const g=G[k],b=document.createElement('button');b.className='card';
+    b.innerHTML=`<div class="ic">${g.i}</div><h3>Trò ${ORDER.indexOf(k)+1}: ${g.n}</h3><p>${g.d}</p><div class="fm">Quy đổi: ${g.f}</div><div class="bs">Kỷ lục của bạn: <span>${me[k]||0}</span></div>`;
+    c.appendChild(b);
+  }
+  if(!$('mode').textContent.startsWith('⚠'))$('mode').textContent=shared?'🌐 Bảng xếp hạng chung giữa các người chơi':'💾 Bảng xếp hạng trên thiết bị này (mở bản chia sẻ trực tuyến để xếp hạng cùng người khác)';
+  drawBoard($('lb'),20);
+}
+function getList(){return (shared?rows:Object.values(LS('arc_board')||{})).slice().sort((a,b)=>(b.total||0)-(a.total||0))}
+function drawBoard(t,n){
+  const list=getList().slice(0,n);
+  t.innerHTML='';
+  const hr=t.insertRow();['#','Người chơi','🔤','🟩','🏃','Tổng'].forEach((h,i)=>{const th=document.createElement('th');th.textContent=h;if(i===1)th.className='nm';hr.appendChild(th)});
+  if(!list.length){const r=t.insertRow(),d=r.insertCell();d.colSpan=6;d.textContent='Chưa có ai trên bảng. Hãy là người đầu tiên!';return}
+  list.forEach((p,i)=>{
+    const r=t.insertRow();if(shared?p.id===uid:p.name===me.name)r.className='me';
+    [i+1,p.name||'?',p.ws||0,p.wd||0,p.run||0,p.total||0].forEach((v,j)=>{const d=r.insertCell();d.textContent=j===0&&i<3?['🥇','🥈','🥉'][i]:v;if(j===1)d.className='nm';if(j===5)d.className='t'});
+  });
+}
+function openGame(k){
+  if(!me.name){askName();return}
+  cur=k;$('home').hidden=true;$('gv').hidden=false;$('bn').hidden=true;$('gt').textContent=G[k].i+' '+G[k].n;
+  const f=document.createElement('iframe');f.id='fr';f.title=G[k].n;f.srcdoc=SRC[k];
+  f.onload=()=>{try{f.contentWindow.focus()}catch(e){}};$('fr').replaceWith(f);
+}
+function closeGame(){
+  flow=null;clearInterval(cdT);$('iv').hidden=true;cur=null;const f=document.createElement('iframe');f.id='fr';f.title='Game';$('fr').replaceWith(f);
+  $('gv').hidden=true;$('home').hidden=false;renderAll();
+}
+addEventListener('message',e=>{
+  const d=e.data;
+  if(!d||!d.rq||!G[d.game]||cur!==d.game||e.source!==$('fr').contentWindow)return;
+  const now=Date.now();if(now-(seen[d.game]||0)<1000)return;seen[d.game]=now;
+  const pts=d.game==='ws'?d.raw*10:d.game==='wd'?(d.raw?100+(7-d.tries)*50+Math.max(0,Math.min(150,d.left|0))*6:0):d.raw;
+  const nb=pts>(me[d.game]||0);if(nb)me[d.game]=pts;
+  persist();
+  const b=$('bn');b.hidden=false;
+  b.textContent=`${G[d.game].n}: ${d.detail} → ${pts} điểm chung${nb?' · 🏆 Kỷ lục mới!':''} · Tổng điểm của bạn: ${tot(me)}`;
+  if(flow&&ORDER[flow.i]===d.game)setTimeout(()=>showInterlude(d.game,pts,nb),1200);
+});
+function startFlow(){if(!me.name){askName();return}clearInterval(cdT);$('iv').hidden=true;flow={i:0};playStep()}
+function playStep(){const g=ORDER[flow.i];openGame(g);$('gt').textContent='Trò '+(flow.i+1)+'/3 · '+G[g].i+' '+G[g].n}
+function showInterlude(g,pts,nb){
+  if(cur!==g||!flow)return;
+  const last=flow.i>=ORDER.length-1,L=getList(),k=L.findIndex(p=>shared?p.id===uid:p.name===me.name)+1;
+  $('ivt').textContent=last?'🏁 Hoàn thành cả 3 trò chơi!':G[g].i+' Kết quả: '+G[g].n;
+  $('ivp').textContent=`Bạn đạt ${pts} điểm chung${nb?' (kỷ lục mới!)':''} · Tổng điểm: ${tot(me)}`+(k?` · Hạng hiện tại: #${k}/${L.length}`:'');
+  drawBoard($('ivb'),last?10:5);$('ivbtn').hidden=!last;$('iv').hidden=false;clearInterval(cdT);
+  if(last){$('ivc').textContent='';return}
+  let n=3;const nx=G[ORDER[flow.i+1]],say=()=>{$('ivc').textContent='Tiếp theo: '+nx.i+' '+nx.n+' — bắt đầu sau '+n+'…'};say();
+  cdT=setInterval(()=>{n--;if(n<=0){clearInterval(cdT);$('iv').hidden=true;flow.i++;playStep()}else say()},1000);
+}
+function askName(){$('ni').value=me.name;$('nm').hidden=false;setTimeout(()=>$('ni').focus(),50)}
+function setName(){
+  const n=$('ni').value.trim().slice(0,16);if(!n)return;
+  if(me.name&&me.name!==n){const b=LS('arc_board')||{};delete b[me.name];LS('arc_board',b)}
+  me.name=n;$('nm').hidden=true;persist();
+}
+async function pullBoard(){
+  try{
+    const r=await fetch(BASE+'/players.json');if(!r.ok)throw 0;
+    const v=await r.json()||{};
+    rows=Object.keys(v).filter(k=>v[k]&&typeof v[k]==='object').map(k=>Object.assign({},v[k],{id:k}));
+    if($('mode').textContent.startsWith('⚠'))$('mode').textContent='';
+    renderAll();
+  }catch(e){$('mode').textContent='⚠ Không tải được bảng xếp hạng chung. Đang hiển thị dữ liệu trên máy này.'}
+}
+async function initRemote(){
+  uid=localId();remote=true;shared=true;
+  try{
+    const r=await fetch(BASE+'/players/'+uid+'.json');
+    const v=r.ok?await r.json():null;
+    if(v){['ws','wd','run'].forEach(k=>{me[k]=Math.max(me[k]||0,+v[k]||0)});if(!me.name&&v.name)me.name=String(v.name).slice(0,16)}
+  }catch(e){}
+  persist();pullBoard();setInterval(pullBoard,5000);
+}
+async function initDB(){
+  if(BASE){initRemote();return}
+  try{
+    if(typeof claude==='undefined'||!claude.use)return;
+    const [u,d]=await Promise.all([claude.use('user'),claude.use('db')]);
+    if(!u||!d)return;
+    const id=await u.id();if(!id)return;
+    db=d;uid=id;
+    const s=await db.doc('players/'+uid).get();
+    if(s.exists){const v=s.data();['ws','wd','run'].forEach(k=>{me[k]=Math.max(me[k]||0,+v[k]||0)});if(!me.name&&v.name)me.name=String(v.name).slice(0,16)}
+    shared=true;
+    db.collection('players').onSnapshot(q=>{rows=q.docs.map(x=>Object.assign({id:x.id},x.data()));renderAll()},()=>{});
+    persist();
+  }catch(e){}
+}
+$('chip').onclick=askName;$('start').onclick=startFlow;$('again').onclick=startFlow;$('tohome').onclick=closeGame;$('nok').onclick=setName;$('back').onclick=closeGame;
+$('ni').addEventListener('keydown',e=>{if(e.key==='Enter')setName()});
+renderAll();if(!me.name)askName();
+initDB();
+</script>
+</body>
+</html>
