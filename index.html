@@ -39,9 +39,28 @@ tr.me td{background:var(--hi);font-weight:bold}td.t{color:var(--acc);font-weight
 .ov{position:fixed;inset:0;background:rgba(5,12,25,.75);display:flex;align-items:center;justify-content:center;z-index:9;padding:16px}
 .ov .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;width:min(380px,100%);display:flex;flex-direction:column;gap:12px}
 .ov input{font:inherit;font-size:18px;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--fg)}
+#race{position:fixed;left:12px;top:12px;bottom:12px;width:230px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;z-index:5;box-shadow:0 4px 18px rgba(0,0,0,.12)}
+#race h3{font-size:16px;display:flex;align-items:center;gap:6px}
+#race .live{width:9px;height:9px;border-radius:50%;background:#2fcf5a;animation:pulse 1.4s infinite}
+#race .live.off{background:#9aa6bd;animation:none}
+@keyframes pulse{50%{opacity:.25}}
+#race small{color:var(--mut);font-size:11px;line-height:1.3}
+#rl{overflow:auto;flex:1;display:flex;flex-direction:column;gap:6px}
+.rw{position:relative;border-radius:10px;background:var(--bg);padding:6px 8px;font-size:13px;overflow:hidden;transition:transform .4s}
+.rw .fill{position:absolute;left:0;top:0;bottom:0;background:var(--acc);opacity:.18;transition:width .8s ease}
+.rw.me{outline:2px solid var(--acc);background:var(--hi)}
+.rw .row1{position:relative;display:flex;gap:6px;align-items:center}
+.rw .rk{width:22px;text-align:center;font-weight:bold}
+.rw .rn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:bold}
+.rw .rs{font-weight:bold;color:var(--acc)}
+.rw .gain{position:absolute;right:8px;top:-2px;font-size:12px;font-weight:bold;color:#1fa84a;animation:up 2.4s forwards}
+@keyframes up{0%{opacity:0;transform:translateY(8px)}15%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+@media (min-width:1180px){body{padding-left:254px}}
+@media (max-width:1179px){#race{position:static;width:auto;margin:0 16px 10px;max-width:968px;max-height:210px}#rl{max-height:130px}}
 </style>
 </head>
 <body>
+<aside id="race"><h3><span class="live off" id="rlive"></span>🏁 Thi đua điểm số</h3><small id="rnote">Tổng điểm của mọi người chơi, cập nhật liên tục.</small><div id="rl"></div></aside>
 <header>
  <div class="logo">🎮 Game Arcade</div>
  <button class="chip" id="chip"><span id="pn">Người chơi</span> ✎</button>
@@ -324,7 +343,8 @@ window windy wine wing winter wipe wire wisdom wise wish wit with within witty
 wizard wolf woman won wonder wood wooden wool word wore work worker world worm
 worn worry worse worst worth worthy would wound wrap write writer wrong wrote yacht
 yard yawn year yell yellow yes yet yield you young your youth yummy zebra
-zero zesty zip zone zoo`.split(/\s+/).filter(w=>w.length>=3));
+zero zesty zip zone zoo
+accept access acclaim accuse ace acetic acme act acts actual acute agape agate age agile aim aimless aisle ale algae alias all allies alms alp alum amass ample amulet amuse ape apical apse apt ascetic asp aspect aspic assault asset assuage assume ate atlas await awe cacti cactus cage calcite calcium call calm camel camp campus cap cape capital capsule case cast caste castle casual cat causal cause caustic cell cellist celtic cite claim clam clamp clap clasp class classic clause claw climate clip clips clue clump cue cull cult cup cusp cut cute cuticle cutie cutlass east eat eats elastic elm emit emu epic gala gale gall gallium game gamut gap gas gasp gate gel gem get gilt gist glacial glass gleam glimpse glue glum glut guess guest guile guilt guise gull gullet gulp gum gusset gust gut ice image imp impact impala impasse impetus impulse isle islet issue item lace lactic lag lama lame lamp lap lapel lapse lass lassie last late law lawless lawsuit leap leapt least leg legal legit lie lieu lilac lime limp limpet lip lisp list lit litmus llama lump lust lute mace mage magic magical magpie mail male malice mall mallet malt map maple mass massage mast mat mate maul maw meal meat melt mesa mess met metal mew mica mice mile mill millet miss misstep mist misuse mite mug mule mull mullet muscle muse music musical mussel must mute pace pact page pail pal palace palate pale pall pallet palm pass passage past paste pastel pastime pat pause paw pea peat peg pelt pest pet petal pew pie pig piglet pile pill pillage pit pita placate place plague plaice plait plasma plastic plate plateau plea pleat plug plum plumage plume plus psalm pug pull pulse puma pumice put sac sag saga sage sail sale salt salute same sample sap sat sauce sausage saw sawmill scale scales scalp scalpel scam scat sculpt scum sea seal seam seat sect sell semi sepal sepia septic septum set setup sew sic siesta sigma sill silt simple sip sit site slag slam slap slate slept slew slice slim slime slip slit slug sluice slum slump small smell smelt smile smite smug smut spa space spam spasm spastic spat spate spatial spatula spec special spell spelt spew spice spiel spill spilt spit spite splat splice split stag stage stale stall stamp staple steal steam stem step stew stigma still stump suit suite sum sump sup suspect swag swam swamp swap swat sweat swell swept swig swim swipe tail talc tale tall tame tap tape tassel tea teal team tell temp tic tie tile till time tip tissue tug tulip tulle tussle twice twig twill upset usage use wage wail waist wait wall wallet wasp wastage waste well welt wept west wet wig wile will wilt wimp wipe wise wisp wit`.split(/\s+/).filter(w=>w.length>=3));
 function valid(w){
   if(DICT.has(w))return true;
   const t=s=>s.length>=3&&DICT.has(s);
@@ -463,7 +483,7 @@ header h1{font-size:28px;letter-spacing:2px;font-family:Georgia,serif}
 <\/head>
 <body>
 <header>
- <div id="wtime" style="width:80px;font-weight:bold;font-size:20px">02:30<\/div>
+ <div id="wtime" style="width:80px;font-weight:bold;font-size:20px">05:00<\/div>
  <h1>WORDLE<\/h1>
  <button class="hbtn" id="newBtn" style="width:80px">Ván mới<\/button>
 <\/header>
@@ -474,7 +494,7 @@ header h1{font-size:28px;letter-spacing:2px;font-family:Georgia,serif}
 <div class="ov" id="start">
  <div class="card">
   <h2>WORDLE<\/h2>
-  <p>Đoán từ tiếng Anh gồm 5 chữ cái trong 6 lượt và <b>2 phút 30 giây<\/b>. Giải càng nhanh, điểm càng cao!<br>
+  <p>Đoán từ tiếng Anh gồm 5 chữ cái trong 6 lượt và <b>5 phút<\/b>. Giải càng nhanh, điểm càng cao!<br>
   <b style="color:#538d4e">Xanh lá<\/b>: đúng chữ, đúng vị trí.<br>
   <b style="color:#b59f3b">Vàng<\/b>: có chữ nhưng sai vị trí.<br>
   <b style="color:#818384">Xám<\/b>: không có chữ này.<br>
@@ -499,7 +519,7 @@ adore alley amber ample anvil attic bacon badly baron basil bathe beige belly bi
 const WORDSET=new Set(WORDS);
 const $=id=>document.getElementById(id);
 const ROWS=['qwertyuiop','asdfghjkl','+zxcvbnm-'];
-let answer,row,col,over,busy,guess=[],tleft=150,wtimer=null,solvedLeft=0;
+let answer,row,col,over,busy,guess=[],tleft=300,wtimer=null,solvedLeft=0;
 const wfmt=()=>String(Math.floor(tleft/60)).padStart(2,'0')+':'+String(tleft%60).padStart(2,'0');
 
 function build(){
@@ -518,10 +538,10 @@ function build(){
     kb.appendChild(d)});
 }
 function newGame(){
-  answer='swipe';
+  answer='break';
   row=0;col=0;over=false;busy=false;guess=[];
   build();
-  tleft=150;solvedLeft=0;$('wtime').textContent=wfmt();$('wtime').style.color='#fff';
+  tleft=300;solvedLeft=0;$('wtime').textContent=wfmt();$('wtime').style.color='#fff';
   clearInterval(wtimer);
   wtimer=setInterval(()=>{
     tleft--;$('wtime').textContent=wfmt();if(tleft<=30)$('wtime').style.color='#ffd23f';
@@ -573,7 +593,7 @@ function submit(){
   row++;col=0;
 }
 function shake(){const e=$('board').children[row];e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}
-function finish(win,timeout){clearInterval(wtimer);const used=150-solvedLeft;try{parent.postMessage({rq:1,game:'wd',raw:win?1:0,tries:row,left:solvedLeft,detail:win?'Đoán đúng sau '+row+' lượt, '+used+' giây':(timeout?'Hết giờ':'Hết lượt')},'*')}catch(e){}
+function finish(win,timeout){clearInterval(wtimer);const used=300-solvedLeft;try{parent.postMessage({rq:1,game:'wd',raw:win?1:0,tries:row,left:solvedLeft,detail:win?'Đoán đúng sau '+row+' lượt, '+used+' giây':(timeout?'Hết giờ':'Hết lượt')},'*')}catch(e){}
   $('etitle').textContent=win?'Bạn thắng! 🎉':(timeout?'Hết giờ! ⏰':'Hết lượt!');
   $('etext').innerHTML=win?`Bạn đoán đúng từ <b>${answer.toUpperCase()}<\/b> sau ${row} lượt.`
     :`Từ cần tìm là <b>${answer.toUpperCase()}<\/b>. Thử lại nhé!`;
@@ -611,8 +631,8 @@ canvas{width:100%;height:100%;display:block}
 .ov p{font-size:2cqw;max-width:66cqw;line-height:1.55}
 .btn{font-family:inherit;font-weight:bold;font-size:2.6cqw;padding:1.2cqw 5cqw;border:0;border-radius:3cqw;background:linear-gradient(#ffd75e,#f0a22e);color:#3a2a10;cursor:pointer;box-shadow:0 .5cqw 0 #b9731a}
 .btn:active{transform:translateY(.4cqw);box-shadow:0 .1cqw 0 #b9731a}
-#opts{display:flex;flex-direction:column;gap:1.3cqw;width:50cqw}
-.opt{font-family:inherit;font-size:2.4cqw;font-weight:bold;padding:1cqw 2cqw;border:.3cqw solid #fff;border-radius:2cqw;background:#fff;color:#1f3a6b;cursor:pointer;text-align:left}
+#opts{display:flex;flex-direction:column;gap:1cqw;width:50cqw}
+.opt{font-family:inherit;font-size:2.3cqw;font-weight:bold;padding:.7cqw 2cqw;border:.3cqw solid #fff;border-radius:2cqw;background:#fff;color:#1f3a6b;cursor:pointer;text-align:left}
 .opt b{display:inline-block;width:3.4cqw;height:3.4cqw;line-height:3.4cqw;text-align:center;border-radius:50%;background:#1f3a6b;color:#fff;margin-right:1.5cqw;font-size:2cqw}
 .opt.ok{background:#3ecf5a;color:#fff;border-color:#3ecf5a}.opt.bad{background:#e0434b;color:#fff;border-color:#e0434b}
 #pad{position:absolute;left:2cqw;right:2cqw;bottom:2cqw;display:none;justify-content:space-between;pointer-events:none}
@@ -627,7 +647,7 @@ canvas{width:100%;height:100%;display:block}
  <div id="pad"><div><button data-m="L">◀<\/button><button data-m="R">▶<\/button><\/div><div><button data-m="U">▲<\/button><button data-m="D">▼<\/button><\/div><\/div>
  <div class="ov" id="menu">
   <h1>RUN &amp; QUIZ<\/h1>
-  <p>Nhân vật tự động chạy. Chuyển làn bằng <b>↑ ↓<\/b> hoặc <b>W S<\/b>, di chuyển tới lui bằng <b>← →<\/b> hoặc <b>A D<\/b> (hoặc vuốt trên điện thoại).<br>⚠️ <b>Chế độ khó tối đa<\/b>: tốc độ cao, ong dày đặc, mỗi câu hỏi có đồng hồ đếm ngược. Chạm vào <b>cánh cửa<\/b> để trả lời lần lượt <b>7 câu hỏi<\/b> (trắc nghiệm, sắp xếp chữ, sắp xếp thứ tự). Trả lời đủ 7 câu để chiến thắng! Nhặt 🛡️ và ❤️ để sống sót.<\/p>
+  <p>Nhân vật tự động chạy. Chuyển làn bằng <b>↑ ↓<\/b> hoặc <b>W S<\/b>, di chuyển tới lui bằng <b>← →<\/b> hoặc <b>A D<\/b> (hoặc vuốt trên điện thoại).<br>⚠️ <b>Độ khó trung bình<\/b>: tốc độ tăng dần, ong vừa phải, mỗi câu hỏi có 15 giây đếm ngược. Chạm vào <b>cánh cửa<\/b> để trả lời lần lượt <b>7 câu hỏi<\/b> (từ vựng nhiều chủ đề: trắc nghiệm, sắp xếp chữ, sắp xếp thứ tự). Trả lời đủ 7 câu để chiến thắng! Nhặt 🛡️ và ❤️ để sống sót.<\/p>
   <button class="btn" id="go">Bắt đầu<\/button>
  <\/div>
  <div class="ov hide" id="quiz"><small id="qn"><\/small><h2 id="qt"><\/h2><div id="qtm"><\/div><div id="qb"><\/div><div id="qf"><\/div><\/div>
@@ -641,19 +661,15 @@ canvas{width:100%;height:100%;display:block}
 <script>
 const $=id=>document.getElementById(id),cv=$('c'),x=cv.getContext('2d'),W=960,H=540;
 const LY=[395,452,509],md=(a,n)=>((a%n)+n)%n,shuf=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
-const QS=[
-{t:'mc',q:'A _______ product is easy for everyday people to use without confusion.',o:['user-friendly','top-of-the-range','classic'],a:'user-friendly',s:15},
-{t:'mc',q:'Before releasing a new gadget to the market, the team runs careful _______ to check for errors.',o:['swipe','product testing','place'],a:'product testing',s:15},
-{t:'tx',q:'Sắp xếp các chữ cái sau thành từ có nghĩa:',l:'E - A - P - C - L',h:'Gợi ý: Đặt, để',a:'PLACE',s:15},
-{t:'tx',q:'Sắp xếp các chữ cái sau thành từ có nghĩa:',l:'E - T - A - M - O - U - D - T - A',h:'Gợi ý: Được tự động hóa',a:'AUTOMATED',s:15},
-{t:'tx',q:'Sắp xếp các chữ cái sau thành từ có nghĩa:',l:'T - C - A - E - R - T - N - I',h:'Gợi ý: Tương tác',a:'INTERACT',s:15},
-{t:'od',q:'Hãy sắp xếp các nhóm tính từ theo đúng thứ tự chuẩn của OSASCOMP:',o:['Colour','Age','Purpose','Opinion','Material','Size','Origin','Shape'],a:['Opinion','Size','Age','Shape','Colour','Origin','Material','Purpose'],s:15},
-{t:'od',q:'Sắp xếp các thành phần sau thành cụm từ hoàn chỉnh:',o:['leather','a','stylish','bag','Italian'],a:['a','stylish','Italian','leather','bag'],e:'(a stylish Italian leather bag: Opinion → Origin → Material → Noun)',s:15}];
+const QS=[];
+const POOL={mc:[{"t": "mc", "f": "Cụm từ", "q": "A _______ product is easy for everyday people to use without confusion.", "o": ["user-friendly", "top-of-the-range", "classic"], "a": "user-friendly", "s": 15}, {"t": "mc", "f": "Công nghệ", "q": "Before releasing a new gadget to the market, the team runs careful _______ to check for errors.", "o": ["swipe", "product testing", "place"], "a": "product testing", "s": 15}, {"t": "mc", "f": "Công nghệ", "q": "To keep your files safe, you should regularly _______ your data to an external drive.", "o": ["back up", "break down", "set off", "give in"], "a": "back up", "s": 15}, {"t": "mc", "f": "Từ trái nghĩa", "q": "The opposite of \"increase\" is ...", "o": ["decrease", "improve", "expand", "connect"], "a": "decrease", "s": 15}, {"t": "mc", "f": "Du lịch", "q": "Please show your _______ at the airport before boarding the plane.", "o": ["passport", "receipt", "invoice", "blanket"], "a": "passport", "s": 15}, {"t": "mc", "f": "Du lịch", "q": "A person who visits a place for pleasure is called a _______.", "o": ["tourist", "tenant", "tutor", "traitor"], "a": "tourist", "s": 15}, {"t": "mc", "f": "Kinh doanh", "q": "The company plans to _______ a new product next month.", "o": ["launch", "borrow", "whisper", "spill"], "a": "launch", "s": 15}, {"t": "mc", "f": "Kinh doanh", "q": "A person who buys goods or services from a shop is a _______.", "o": ["customer", "colleague", "manager", "neighbour"], "a": "customer", "s": 15}, {"t": "mc", "f": "Môi trường", "q": "Factories that release smoke into the air cause air _______.", "o": ["pollution", "solution", "decoration", "invention"], "a": "pollution", "s": 15}, {"t": "mc", "f": "Môi trường", "q": "Using solar panels is an _______ way to produce electricity.", "o": ["eco-friendly", "old-fashioned", "time-consuming", "self-centred"], "a": "eco-friendly", "s": 15}, {"t": "mc", "f": "Sức khỏe", "q": "Doctors recommend a balanced _______ with plenty of fruit and vegetables.", "o": ["diet", "habit", "fashion", "journey"], "a": "diet", "s": 15}, {"t": "mc", "f": "Sức khỏe", "q": "Regular exercise can _______ your risk of heart disease.", "o": ["reduce", "produce", "deduce", "induce"], "a": "reduce", "s": 15}, {"t": "mc", "f": "Giáo dục", "q": "Students must _______ their homework by Friday.", "o": ["submit", "suggest", "survive", "suppose"], "a": "submit", "s": 15}, {"t": "mc", "f": "Giáo dục", "q": "She received a _______ to study abroad because of her excellent grades.", "o": ["scholarship", "friendship", "hardship", "leadership"], "a": "scholarship", "s": 15}, {"t": "mc", "f": "Ẩm thực", "q": "This soup tastes too _______; I think there is too much salt.", "o": ["salty", "sweet", "bitter", "creamy"], "a": "salty", "s": 15}, {"t": "mc", "f": "Cảm xúc", "q": "He felt _______ when he lost his job, so his friends tried to cheer him up.", "o": ["depressed", "delighted", "confident", "energetic"], "a": "depressed", "s": 15}, {"t": "mc", "f": "Đồng nghĩa", "q": "Which word is closest in meaning to \"enormous\"?", "o": ["huge", "tiny", "narrow", "ancient"], "a": "huge", "s": 15}, {"t": "mc", "f": "Đồng nghĩa", "q": "Which word is closest in meaning to \"purchase\"?", "o": ["buy", "sell", "lend", "offer"], "a": "buy", "s": 15}, {"t": "mc", "f": "Từ trái nghĩa", "q": "The opposite of \"generous\" is ...", "o": ["mean", "kind", "polite", "calm"], "a": "mean", "s": 15}, {"t": "mc", "f": "Cụm từ", "q": "We need to _______ a decision before the deadline.", "o": ["make", "do", "get", "put"], "a": "make", "s": 15}, {"t": "mc", "f": "Cụm từ", "q": "Can you _______ me a favour and close the window?", "o": ["do", "make", "take", "give"], "a": "do", "s": 15}, {"t": "mc", "f": "Dạng từ", "q": "Her _______ to the team was very valuable.", "o": ["contribution", "contribute", "contributor", "contributive"], "a": "contribution", "s": 15}, {"t": "mc", "f": "Cụm động từ", "q": "The meeting was _______ off because the manager was ill.", "o": ["called", "brought", "taken", "looked"], "a": "called", "s": 15}, {"t": "mc", "f": "Công việc", "q": "A person who is employed by a company is an _______.", "o": ["employee", "employer", "engineer", "explorer"], "a": "employee", "s": 15}],tx:[{"t": "tx", "f": "Cụm từ", "q": "Sắp xếp các chữ cái sau thành từ có nghĩa:", "w": "place", "h": "Gợi ý: Đặt, để", "a": "PLACE", "s": 15}, {"t": "tx", "f": "Công nghệ", "q": "Sắp xếp các chữ cái sau thành từ có nghĩa:", "w": "automated", "h": "Gợi ý: Được tự động hóa", "a": "AUTOMATED", "s": 15}, {"t": "tx", "f": "Công nghệ", "q": "Sắp xếp các chữ cái sau thành từ có nghĩa:", "w": "interact", "h": "Gợi ý: Tương tác", "a": "INTERACT", "s": 15}, {"t": "tx", "f": "Du lịch", "q": "Sắp xếp các chữ cái sau thành từ có nghĩa:", "w": "passport", "h": "Gợi ý: Hộ chiếu", "a": "PASSPORT", "s": 15}, {"t": "tx", "f": "Kinh doanh", "q": "Sắp xếp các chữ cái sau thành từ có nghĩa:", "w": "customer", "h": "Gợi ý: Khách hàng", "a": "CUSTOMER", "s": 15}, {"t": "tx", "f": "Kinh doanh", "q": "Sắp xếp các chữ cái sau thành từ có nghĩa:", "w": "launch", "h": "Gợi ý: Ra mắt", "a": "LAUNCH", "s": 15}, {"t": "tx", "f": "Môi trường", "q": "Sắp xếp các chữ cái sau thành từ có nghĩa:", "w": "environment", "h": "Gợi ý: Môi trường", "a": "ENVIRONMENT", "s": 15}, {"t": "tx", "f": "Môi trường", "q": "Sắp xếp các chữ cái sau thành từ có nghĩa:", "w": "pollution", "h": "Gợi ý: Sự ô nhiễm", "a": "POLLUTION", "s": 15}, {"t": "tx", "f": "Công việc", "q": "Sắp xếp các chữ cái sau thành từ có nghĩa:", "w": "engineer", "h": "Gợi ý: Kỹ sư", "a": "ENGINEER", "s": 15}, {"t": "tx", "f": "Kinh doanh", "q": "Sắp xếp các chữ cái sau thành từ có nghĩa:", "w": "product", "h": "Gợi ý: Sản phẩm", "a": "PRODUCT", "s": 15}, {"t": "tx", "f": "Du lịch", "q": "Sắp xếp các chữ cái sau thành từ có nghĩa:", "w": "adventure", "h": "Gợi ý: Cuộc phiêu lưu", "a": "ADVENTURE", "s": 15}, {"t": "tx", "f": "Sức khỏe", "q": "Sắp xếp các chữ cái sau thành từ có nghĩa:", "w": "balance", "h": "Gợi ý: Sự cân bằng", "a": "BALANCE", "s": 15}, {"t": "tx", "f": "Kinh doanh", "q": "Sắp xếp các chữ cái sau thành từ có nghĩa:", "w": "delivery", "h": "Gợi ý: Việc giao hàng", "a": "DELIVERY", "s": 15}, {"t": "tx", "f": "Công nghệ", "q": "Sắp xếp các chữ cái sau thành từ có nghĩa:", "w": "network", "h": "Gợi ý: Mạng lưới", "a": "NETWORK", "s": 15}, {"t": "tx", "f": "Công nghệ", "q": "Sắp xếp các chữ cái sau thành từ có nghĩa:", "w": "software", "h": "Gợi ý: Phần mềm", "a": "SOFTWARE", "s": 15}, {"t": "tx", "f": "Sức khỏe", "q": "Sắp xếp các chữ cái sau thành từ có nghĩa:", "w": "exercise", "h": "Gợi ý: Tập thể dục", "a": "EXERCISE", "s": 15}, {"t": "tx", "f": "Giáo dục", "q": "Sắp xếp các chữ cái sau thành từ có nghĩa:", "w": "library", "h": "Gợi ý: Thư viện", "a": "LIBRARY", "s": 15}, {"t": "tx", "f": "Du lịch", "q": "Sắp xếp các chữ cái sau thành từ có nghĩa:", "w": "journey", "h": "Gợi ý: Hành trình", "a": "JOURNEY", "s": 15}, {"t": "tx", "f": "Công nghệ", "q": "Sắp xếp các chữ cái sau thành từ có nghĩa:", "w": "design", "h": "Gợi ý: Thiết kế", "a": "DESIGN", "s": 15}],od:[{"t": "od", "f": "Ngữ pháp", "q": "Hãy sắp xếp các nhóm tính từ theo đúng thứ tự chuẩn của OSASCOMP:", "o": ["Colour", "Age", "Purpose", "Opinion", "Material", "Size", "Origin", "Shape"], "a": ["Opinion", "Size", "Age", "Shape", "Colour", "Origin", "Material", "Purpose"], "s": 15}, {"t": "od", "f": "Ngữ pháp", "q": "Sắp xếp các thành phần sau thành cụm từ hoàn chỉnh:", "o": ["leather", "a", "stylish", "bag", "Italian"], "a": ["a", "stylish", "Italian", "leather", "bag"], "s": 15, "e": "(a stylish Italian leather bag: Opinion → Origin → Material → Noun)"}, {"t": "od", "f": "Ngữ pháp", "q": "Sắp xếp các từ sau thành cụm danh từ đúng:", "o": ["wooden", "a", "table", "old", "Italian", "lovely"], "a": ["a", "lovely", "old", "Italian", "wooden", "table"], "s": 15, "e": "(a lovely old Italian wooden table)"}, {"t": "od", "f": "Đặt câu", "q": "Sắp xếp các từ sau thành câu hoàn chỉnh:", "o": ["been", "I", "Paris", "have", "to", "never"], "a": ["I", "have", "never", "been", "to", "Paris"], "s": 15}, {"t": "od", "f": "Đặt câu", "q": "Sắp xếp các từ sau thành câu hoàn chỉnh:", "o": ["English", "is", "She", "at", "studying", "university"], "a": ["She", "is", "studying", "English", "at", "university"], "s": 15}, {"t": "od", "f": "Đặt câu", "q": "Sắp xếp các từ sau thành câu hoàn chỉnh:", "o": ["product", "The", "new", "launched", "a", "manager"], "a": ["The", "manager", "launched", "a", "new", "product"], "s": 15}, {"t": "od", "f": "Thời gian", "q": "Sắp xếp các thời điểm theo thứ tự trong một ngày:", "o": ["noon", "dusk", "dawn", "midnight", "afternoon"], "a": ["dawn", "noon", "afternoon", "dusk", "midnight"], "s": 15}]};
+const scr=w=>{const a=w.toUpperCase().split('');let r;for(let n=0;n<20;n++){r=shuf(a);if(r.join('')!==a.join(''))break}return r.join(' - ')};
+function pickQ(){const f=(t,n)=>shuf(POOL[t]).slice(0,n).map(q=>{if(q.t!=='tx')return q;return Object.assign({},q,{l:scr(q.w)})});return shuf([...f('mc',3),...f('tx',2),...f('od',2)])}
 const T=[...Array(9)].map((_,i)=>({x:i*130+Math.random()*60,h:60+Math.random()*70,c:['#3a9a3a','#58a84a','#7fbf8a'][i%3]}));
 let S,st='menu',an=0,cur=null,best=0;const K={};
 try{best=+localStorage.getItem('rq_best')||0}catch(e){}
 
-function reset(){S={t:0,off:0,sc:0,hp:3,sh:0,inv:0,ok:0,lane:1,px:200,py:LY[1],spd:940,obj:[],fx:[],qi:0,tm:{w:.5,d:3,i:30}}}
+function reset(){S={t:0,off:0,sc:0,hp:3,sh:0,inv:0,ok:0,lane:1,px:200,py:LY[1],spd:480,obj:[],fx:[],qi:0,qs:pickQ(),tm:{w:1.2,d:5,i:15}}}
 function start(){reset();st='play';['menu','over','quiz'].forEach(i=>$(i).classList.add('hide'))}
 function mv(d){if(st==='play')S.lane=Math.max(0,Math.min(2,S.lane+d))}
 function fx(t,c){S.fx.push({t,x:S.px,y:S.py-140,l:1,c:c||'#fff'})}
@@ -670,14 +686,14 @@ function over(w){$('ot').textContent=w?'Hoàn thành! 🎉':'Game Over';if(w)S.s
 }
 const mk=(t,f)=>{const e=document.createElement('button');e.className='btn';e.style.cssText='font-size:2cqw;padding:.8cqw 3cqw';e.textContent=t;e.onclick=f;return e};
 function ask(){
-  const q=QS[S.qi++];cur={q,lock:0,seq:[],left:q.s};st='quiz';
-  $('qn').textContent='Câu '+S.qi+'/7';$('qt').textContent=q.q;$('qf').textContent='';
+  const q=S.qs[S.qi++];cur={q,lock:0,seq:[],left:q.s};st='quiz';
+  $('qn').textContent='Câu '+S.qi+'/7'+(q.f?' · Chủ đề: '+q.f:'');$('qt').textContent=q.q;$('qf').textContent='';
   const b=$('qb');b.innerHTML='';
   if(q.l){const l=document.createElement('div');l.style.cssText='font-size:3.6cqw;font-weight:bold;color:#ffd75e';l.textContent=q.l;b.appendChild(l)}
   if(q.h){const h=document.createElement('div');h.style.fontSize='2cqw';h.textContent=q.h;b.appendChild(h)}
   if(q.t==='mc'){
     const o=document.createElement('div');o.id='opts';
-    shuf(q.o).forEach((c,i)=>{const e=document.createElement('button');e.className='opt';e.dataset.c=c;e.innerHTML='<b>'+'ABC'[i]+'<\/b>'+c;e.onclick=()=>fin(c===q.a);o.appendChild(e)});
+    shuf(q.o).forEach((c,i)=>{const e=document.createElement('button');e.className='opt';e.dataset.c=c;e.innerHTML='<b>'+'ABCD'[i]+'<\/b>'+c;e.onclick=()=>fin(c===q.a);o.appendChild(e)});
     b.appendChild(o);
   }else if(q.t==='tx'){
     const i=document.createElement('input');i.id='tin';i.autocomplete='off';i.placeholder='Nhập đáp án';
@@ -711,13 +727,13 @@ function fin(ok,to){
 }
 function upd(dt){
   const s=S;s.t+=dt;an+=dt;
-  s.spd=940;s.off+=s.spd*dt;s.sc+=dt*s.spd/60;
-  const df=1,dx=((K.arrowright||K.d)?1:0)-((K.arrowleft||K.a)?1:0);
+  s.spd=480+Math.min(160,s.t*4);s.off+=s.spd*dt;s.sc+=dt*s.spd/60;
+  const df=Math.min(.5,.15+s.t/120),dx=((K.arrowright||K.d)?1:0)-((K.arrowleft||K.a)?1:0);
   s.px=Math.max(90,Math.min(600,s.px+dx*380*dt));
   s.py+=(LY[s.lane]-s.py)*Math.min(1,dt*14);s.inv=Math.max(0,s.inv-dt);
   if((s.tm.w-=dt)<=0){spawn('wasp');if(Math.random()<.4)spawn('wasp');s.tm.w=Math.max(.4,1.1-df*.7)*(.6+Math.random()*.8)}
-  if((s.tm.d-=dt)<=0){if(s.qi<7&&!s.obj.some(o=>o.k==='door'))spawn('door');s.tm.d=4+Math.random()*2}
-  if((s.tm.i-=dt)<=0){spawn(Math.random()<.5?'shield':'heart');s.tm.i=28+Math.random()*12}
+  if((s.tm.d-=dt)<=0){if(s.qi<7&&!s.obj.some(o=>o.k==='door'))spawn('door');s.tm.d=6+Math.random()*3}
+  if((s.tm.i-=dt)<=0){spawn(Math.random()<.5?'shield':'heart');s.tm.i=14+Math.random()*8}
   for(const o of s.obj){
     o.x-=(s.spd+(o.k==='wasp'?140+df*200:0))*dt;
     if(o.dead||Math.abs(o.x-s.px)>(o.k==='door'?50:42)||Math.abs(LY[o.l]-s.py)>30)continue;
@@ -802,7 +818,7 @@ function loop(ts){
 addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
-  if(st==='quiz'){const o=$('opts');if(o&&cur&&!cur.lock){const n=Math.max('123'.indexOf(k),'abc'.indexOf(k));if(n>=0&&o.children[n])o.children[n].click()}return}
+  if(st==='quiz'){const o=$('opts');if(o&&cur&&!cur.lock){const n=Math.max('1234'.indexOf(k),'abcd'.indexOf(k));if(n>=0&&o.children[n])o.children[n].click()}return}
   if(st!=='play'){if(k==='enter')start();return}
   if(!e.repeat){if(k==='arrowup'||k==='w')mv(-1);else if(k==='arrowdown'||k==='s')mv(1)}
   K[k]=1;
@@ -831,8 +847,8 @@ const $=id=>document.getElementById(id);
 const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
 const G={
  ws:{n:'Wordshake',i:'🔤',d:'Ghép từ tiếng Anh từ bảng chữ cố định trong 2 phút 30 giây.',f:'Điểm game × 10'},
- wd:{n:'Wordle',i:'🟩',d:'Đoán từ bí mật 5 chữ cái trong tối đa 6 lượt và 2 phút 30 giây. Giải càng nhanh điểm càng cao.',f:'Thắng: 100 + (7 − số lượt) × 50 + 6 × số giây còn lại · Hết giờ/thua: 0'},
- run:{n:'Run & Quiz',i:'🏃',d:'Chạy, né ong, mở 7 cánh cửa trả lời câu hỏi. Độ khó tối đa!',f:'Điểm game × 1'}
+ wd:{n:'Wordle',i:'🟩',d:'Đoán từ bí mật 5 chữ cái trong tối đa 6 lượt và 5 phút. Giải càng nhanh điểm càng cao.',f:'Thắng: 100 + (7 − số lượt) × 50 + 3 × số giây còn lại · Hết giờ/thua: 0'},
+ run:{n:'Run & Quiz',i:'🏃',d:'Chạy, né ong, mở 7 cánh cửa trả lời câu hỏi. Độ khó trung bình, câu hỏi từ vựng nhiều chủ đề, mỗi câu 15 giây.',f:'Điểm game × 1'}
 };
 /* ====== BẢNG XẾP HẠNG CHUNG (để bạn bè cùng xuất hiện) ======
    Dán địa chỉ Firebase Realtime Database của bạn vào đây, ví dụ:
@@ -866,7 +882,25 @@ function renderAll(){
     c.appendChild(b);
   }
   if(!$('mode').textContent.startsWith('⚠'))$('mode').textContent=shared?'🌐 Bảng xếp hạng chung giữa các người chơi':'💾 Bảng xếp hạng trên thiết bị này (mở bản chia sẻ trực tuyến để xếp hạng cùng người khác)';
-  drawBoard($('lb'),20);
+  drawBoard($('lb'),20);drawRace();
+}
+const prevTot={};
+function drawRace(){
+  const l=$('rl');if(!l)return;
+  const list=getList().slice(0,20),mx=Math.max(1,...list.map(p=>p.total||0));
+  $('rlive').className='live'+(remote&&!$('mode').textContent.startsWith('⚠')?'':' off');
+  $('rnote').textContent=remote?'Đồng bộ mỗi 3 giây · '+list.length+' người chơi':'Chỉ có bạn trên thiết bị này. Cần DB_URL để thấy bạn bè.';
+  l.innerHTML='';
+  list.forEach((p,i)=>{
+    const key=p.id||p.name,t=p.total||0,old=prevTot[key];
+    const d=document.createElement('div');d.className='rw'+((shared?p.id===uid:p.name===me.name)?' me':'');
+    const f=document.createElement('div');f.className='fill';f.style.width=Math.round(t/mx*100)+'%';d.appendChild(f);
+    const r=document.createElement('div');r.className='row1';
+    [[['🥇','🥈','🥉'][i]||i+1,'rk'],[p.name||'?','rn'],[t,'rs']].forEach(a=>{const e=document.createElement('span');e.className=a[1];e.textContent=a[0];r.appendChild(e)});
+    d.appendChild(r);
+    if(old!==undefined&&t>old){const g=document.createElement('span');g.className='gain';g.textContent='+'+(t-old);d.appendChild(g)}
+    prevTot[key]=t;l.appendChild(d);
+  });
 }
 function getList(){return (shared?rows:Object.values(LS('arc_board')||{})).slice().sort((a,b)=>(b.total||0)-(a.total||0))}
 function drawBoard(t,n){
@@ -893,7 +927,7 @@ addEventListener('message',e=>{
   const d=e.data;
   if(!d||!d.rq||!G[d.game]||cur!==d.game||e.source!==$('fr').contentWindow)return;
   const now=Date.now();if(now-(seen[d.game]||0)<1000)return;seen[d.game]=now;
-  const pts=d.game==='ws'?d.raw*10:d.game==='wd'?(d.raw?100+(7-d.tries)*50+Math.max(0,Math.min(150,d.left|0))*6:0):d.raw;
+  const pts=d.game==='ws'?d.raw*10:d.game==='wd'?(d.raw?100+(7-d.tries)*50+Math.max(0,Math.min(300,d.left|0))*3:0):d.raw;
   const nb=pts>(me[d.game]||0);if(nb)me[d.game]=pts;
   persist();
   const b=$('bn');b.hidden=false;
@@ -934,7 +968,7 @@ async function initRemote(){
     const v=r.ok?await r.json():null;
     if(v){['ws','wd','run'].forEach(k=>{me[k]=Math.max(me[k]||0,+v[k]||0)});if(!me.name&&v.name)me.name=String(v.name).slice(0,16)}
   }catch(e){}
-  persist();pullBoard();setInterval(pullBoard,5000);
+  persist();pullBoard();setInterval(pullBoard,3000);
 }
 async function initDB(){
   if(BASE){initRemote();return}
